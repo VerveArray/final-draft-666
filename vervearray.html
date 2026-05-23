@@ -35,12 +35,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);font-fam
 /* Custom cursor — cyan holographic */
 #cur{position:fixed;width:6px;height:6px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .16s,height .16s;box-shadow:0 0 12px var(--cyan);}
 #cur-r{position:fixed;width:28px;height:28px;border:1px solid rgba(79,195,212,.35);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .22s;}
-#c{position:fixed;inset:0;z-index:0;}
+#c{position:fixed;inset:0;z-index:0;outline:none;touch-action:none;}
 
 /* ── NAV ── */
 nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:1.4rem 3.5rem;pointer-events:all;opacity:0;transition:opacity 1.8s;border-bottom:1px solid rgba(79,195,212,.06);background:rgba(5,10,18,.55);backdrop-filter:blur(24px);}
 nav.show{opacity:1;}
-.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.28em;color:var(--text);text-decoration:none;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.12em;color:var(--text);text-decoration:none;display:inline-flex;align-items:baseline;gap:.22em;}
+.logo-verve{color:var(--text);}
+.logo-array{-webkit-text-stroke:1.5px var(--cyan);color:transparent;}
 .nav-links{display:flex;gap:2.5rem;list-style:none;}
 .nav-links a{color:var(--text-dim);text-decoration:none;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;transition:color .3s;}
 .nav-links a:hover{color:var(--cyan);}
@@ -54,8 +56,8 @@ nav.show{opacity:1;}
 @keyframes sdotPulse{0%,100%{transform:scale(1.55);box-shadow:0 0 10px var(--cyan);}50%{transform:scale(1.9);box-shadow:0 0 20px rgba(79,195,212,.8);}}
 
 /* ── SCROLL HINT ── */
-#shint{position:fixed;bottom:4.5vh;left:50%;transform:translateX(-50%);z-index:500;text-align:center;pointer-events:none;transition:opacity 1.2s;}
-#shint span{display:block;font-size:.5rem;letter-spacing:.48em;text-transform:uppercase;color:rgba(79,195,212,.35);margin-bottom:.55rem;}
+#shint{position:fixed;bottom:5.5vh;left:50%;transform:translateX(-50%);z-index:500;text-align:center;pointer-events:auto;cursor:pointer;transition:opacity 1.2s;}
+#shint span{display:block;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(79,195,212,.35);margin-bottom:.65rem;}
 .sbar{width:1px;height:48px;background:linear-gradient(to bottom,var(--cyan),transparent);margin:0 auto;animation:sb 2.2s ease-in-out infinite;}
 @keyframes sb{0%,100%{opacity:.15;transform:scaleY(.5);}50%{opacity:.7;transform:scaleY(1);}}
 
@@ -92,12 +94,9 @@ nav.show{opacity:1;}
 .ncard h3{font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.18rem;}
 .ncard p{font-size:.7rem;color:var(--text-dim);line-height:1.58;}
 
-/* Section 0 */
-#s0{flex-direction:column;text-align:center;padding:0 4vw;}
-.h0-pre{font-size:.55rem;letter-spacing:.6em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.3rem;display:block;opacity:.7;}
-.h0-main{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,13vw,12rem);line-height:.82;letter-spacing:.06em;color:var(--text);display:block;}
-.h0-ho{-webkit-text-stroke:2px var(--cyan);color:transparent;}
-.h0-sub{font-size:.78rem;color:var(--text-dim);line-height:1.85;max-width:360px;margin-top:1rem;display:block;}
+/* Section 0 — scroll anchor only; intro logo is canvas-only */
+#s0{display:none!important;}
+#s4.on .s4l{opacity:1;}
 
 /* Section 2 */
 #s2{flex-direction:column;text-align:center;padding:0 8vw;position:relative;}
@@ -145,10 +144,10 @@ nav.show{opacity:1;}
 </head>
 <body>
 <div id="cur"></div><div id="cur-r"></div>
-<canvas id="c"></canvas>
+<canvas id="c" tabindex="0" aria-label="Verve Array experience"></canvas>
 
 <nav id="nav">
-  <a href="#" class="logo">VERVEARRAY</a>
+  <a href="#" class="logo"><span class="logo-verve">VERVE</span><span class="logo-array">ARRAY</span></a>
   <ul class="nav-links">
     <li><a href="#" onclick="navTo(1);return false;">Origin</a></li>
     <li><a href="#" onclick="navTo(2);return false;">Mission</a></li>
@@ -162,13 +161,7 @@ nav.show{opacity:1;}
 </div>
 <div id="shint"><span>Scroll to enter</span><div class="sbar"></div></div>
 
-<div class="cs" id="s0">
-  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;">
-    <span class="h0-pre"><span class="word">A</span><span class="word">signal</span><span class="word">into</span><span class="word">the</span><span class="word">void</span></span>
-    <span class="h0-main"><span class="word">VERVE</span><span class="word h0-ho">ARRAY</span></span>
-    <span class="h0-sub"><span class="word">Complexity</span><span class="word">distilled.</span><span class="word">Ideas</span><span class="word">transformed.</span><span class="word">A</span><span class="word">digital</span><span class="word">company</span><span class="word">forged</span><span class="word">in</span><span class="word">the</span><span class="word">infinite.</span></span>
-  </div>
-</div>
+<div class="cs" id="s0" aria-hidden="true"></div>
 <div class="cs" id="s1">
   <div class="split">
     <div class="split-l">
@@ -185,7 +178,6 @@ nav.show{opacity:1;}
   </div>
 </div>
 <div class="cs" id="s2">
-  <div class="ghost-bg">VERVE</div>
   <div class="s2-inner">
     <p class="stmt-pre"><span class="word">Our belief</span></p>
     <h2 class="stmt-h"><span class="word">WE DON'T BUILD</span><br><span class="word">PRODUCTS.</span><br><span class="word">WE BUILD</span><span class="word ho">FUTURES.</span></h2>
@@ -213,7 +205,7 @@ nav.show{opacity:1;}
       <p class="sp"><span class="word">Exit the loop and start something real.</span></p>
       <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:.4rem;">
         <p style="font-size:.58rem;letter-spacing:.18em;color:var(--text-dim);">VIA DEI TIGLI 18A — VERONA, IT</p>
-        <p style="font-size:.58rem;letter-spacing:.18em;color:rgba(79,195,212,.35);">hello@vervearray.io</p>
+        <p style="font-size:.58rem;letter-spacing:.18em;color:rgba(79,195,212,.35);">hello@serverless.io</p>
       </div>
     </div>
     <div class="s4r">
@@ -247,7 +239,17 @@ const SECTION_CONFIG=[
   {holdStrength:0.75,revealSpeed:0.0025,momentumDamping:0.30},
   {holdStrength:0.55,revealSpeed:0.0030,momentumDamping:0.35}
 ];
-let scrollY=0, smoothY=0, wheelQ=0;
+let scrollY=0, smoothY=0, wheelQ=0, animT=0;
+
+function onScrollInput(delta){
+  wheelQ+=delta;
+}
+function wheelDelta(e){
+  let dy=e.deltaY;
+  if(e.deltaMode===1)dy*=16;
+  else if(e.deltaMode===2)dy*=window.innerHeight;
+  return dy*1.05;
+}
 
 function getSectionIndex(y){return Math.min(SECTIONS-1,Math.max(0,Math.floor(y/SVIRT)));}
 function getSectionLocal(y,i){return Math.max(0,Math.min(1,(y-i*SVIRT)/SVIRT));}
@@ -263,13 +265,24 @@ function applyScrollDrivenReveal(secEl,revealProgress){
   words.forEach((word,index)=>{word.classList.toggle('show',index<=visibleWords);});
 }
 
-window.addEventListener('wheel',e=>{e.preventDefault();wheelQ+=e.deltaY*1.05;},{passive:false});
+function handleWheel(e){e.preventDefault();onScrollInput(wheelDelta(e));}
+window.addEventListener('wheel',handleWheel,{passive:false,capture:true});
+document.addEventListener('wheel',handleWheel,{passive:false,capture:true});
 let ty0=0;
-window.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;},{passive:true});
-window.addEventListener('touchmove',e=>{const dy=ty0-e.touches[0].clientY;wheelQ+=dy*2;ty0=e.touches[0].clientY;e.preventDefault();},{passive:false});
+window.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;},{passive:true,capture:true});
+window.addEventListener('touchmove',e=>{
+  if(ty0==null)return;
+  onScrollInput((ty0-e.touches[0].clientY)*2.2);
+  ty0=e.touches[0].clientY;
+  e.preventDefault();
+},{passive:false,capture:true});
 window.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'||e.key==='PageDown')wheelQ+=SVIRT*.9;
-  if(e.key==='ArrowUp'||e.key==='PageUp')wheelQ-=SVIRT*.9;
+  if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();onScrollInput(SVIRT*.35);}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();onScrollInput(-SVIRT*.35);}
+});
+document.getElementById('shint').addEventListener('click',()=>onScrollInput(SVIRT*.22));
+document.getElementById('shint').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();onScrollInput(SVIRT*.22);}
 });
 window.navTo=i=>{
   i=Math.max(0,Math.min(SECTIONS-1,i));
@@ -282,8 +295,17 @@ document.querySelectorAll('.sdot').forEach(d=>d.addEventListener('click',()=>win
 // ─── CANVAS ────────────────────────────────────────────────────
 const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
 let W,H,cx,cy;
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;cx=W/2;cy=H/2;}
-resize(); window.addEventListener('resize',resize);
+let heroMetricsCache=null;
+function resize(){
+  W=canvas.width=Math.max(1,window.innerWidth);
+  H=canvas.height=Math.max(1,window.innerHeight);
+  cx=W/2;cy=H/2;
+  heroMetricsCache=null;
+}
+resize();
+window.addEventListener('resize',resize);
+canvas.addEventListener('wheel',handleWheel,{passive:false});
+if(document.activeElement!==canvas)canvas.focus({preventScroll:true});
 
 // ─── LEMNISCATE (Bernoulli figure-8) ──────────────────────────
 // x = a·cos(t)/(1+sin²t),  y = a·sin(t)·cos(t)/(1+sin²t)
@@ -495,8 +517,6 @@ function drawAtmosphere(t, alpha){
 //   4. Energy pulse — a bright node traveling along the path
 //   5. Translucent fill (refractive interior surface)
 //   6. Crossing node — bright geometric intersection marker
-
-let animT=0; // declared before use below
 
 function drawHoloInfinity(scale, cx0, cy0, squeeze, alpha, t){
   if(alpha<0.005||scale<2)return;
@@ -855,6 +875,41 @@ function drawMaterializationField(cx0,cy0,scale,matP,t){
   ctx.restore();
 }
 
+// ─── CONTACT PAGE RADAR RINGS (final scroll stop) ─────────────
+function drawContactRings(t, alpha){
+  if(alpha<0.01)return;
+  ctx.save();ctx.globalAlpha=alpha;
+  const originY=-H*.08;
+  const RINGS=14;
+  for(let i=1;i<=RINGS;i++){
+    const r=(i/RINGS)*Math.max(W,H)*.62;
+    const pulse=Math.sin(t*.25+i*.4)*.5+.5;
+    const a=(0.04+pulse*.03)*(1-i/RINGS*.35);
+    ctx.beginPath();
+    ctx.arc(cx,originY,r,0,Math.PI*2);
+    ctx.strokeStyle=rgba(C.cyan,a);
+    ctx.lineWidth=i%4===0?1:.45;
+    if(i%4===0){ctx.shadowColor=rgba(C.cyan,.35);ctx.shadowBlur=6;}
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+  // Perspective grid overlay for contact
+  const vx=cx,vy=H*.55;
+  for(let i=0;i<=20;i++){
+    const t2=i/20;
+    const bx=-W*.05+t2*W*1.1;
+    ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(bx,H);
+    ctx.strokeStyle=`rgba(61,82,160,${0.03+Math.abs(t2-.5)*.02})`;ctx.lineWidth=.5;ctx.stroke();
+  }
+  for(let i=1;i<=10;i++){
+    const p=Math.pow(i/10,1.6);
+    const fy=vy+(H-vy)*p;
+    const w=(fy-vy)/(H-vy);
+    ctx.beginPath();ctx.moveTo(cx-cx*1.1*w,fy);ctx.lineTo(cx+cx*1.1*w,fy);
+    ctx.strokeStyle=`rgba(61,82,160,${0.02+w*.05})`;ctx.lineWidth=.4;ctx.stroke();
+  }
+  ctx.restore();
+}
+
 // ─── GRID MATERIALIZATION LINES ───────────────────────────────
 // Geometric reference grid lines that appear and fade as symbol forms
 function drawGeometricGrid(cx0, cy0, scale, matP, t){
@@ -889,23 +944,149 @@ function drawGeometricGrid(cx0, cy0, scale, matP, t){
   ctx.restore();
 }
 
-// ─── MAIN DRAW ─────────────────────────────────────────────────
+// ─── HERO LOGO — fit within viewport, evenly spaced stack ─────
+function drawHeroTagline(words,cx,y,fs,wordGap){
+  ctx.font=`500 ${fs}px 'Space Grotesk',sans-serif`;
+  ctx.textAlign='left';
+  ctx.fillStyle=rgba(C.cyan,.58);
+  const widths=words.map(w=>ctx.measureText(w).width);
+  const total=widths.reduce((a,b)=>a+b,0)+wordGap*(words.length-1);
+  let x=cx-total/2;
+  words.forEach((w,i)=>{ctx.fillText(w,x,y);x+=widths[i]+wordGap;});
+  return total;
+}
+
+// Single master logo scale — bold cinematic size, fixed for entire intro
+function getHeroLogoMetrics(){
+  if(heroMetricsCache&&heroMetricsCache.W===W&&heroMetricsCache.H===H)return heroMetricsCache.data;
+  const TAGLINE_RATIO=0.1;
+  const TAGLINE_GAP_RATIO=0.48;
+  const LOGO_GAP_RATIO=0.24;
+  const maxW=W*.88;
+  const maxBlockH=H*.52;
+  let fs=Math.min(128,Math.floor(Math.min(maxW*.135,maxBlockH*.26)));
+  const measure=sz=>{
+    const logoGap=sz*LOGO_GAP_RATIO;
+    const tagGap=sz*TAGLINE_GAP_RATIO;
+    const labelFs=Math.max(9,Math.min(13,Math.floor(sz*TAGLINE_RATIO)));
+    const wordGap=Math.max(14,labelFs*.85);
+    ctx.font=`${sz}px 'Bebas Neue',sans-serif`;
+    const vw=ctx.measureText('VERVE').width;
+    const aw=ctx.measureText('ARRAY').width;
+    ctx.font=`500 ${labelFs}px 'Space Grotesk',sans-serif`;
+    const tagWords=['A','SIGNAL','INTO','THE','VOID'];
+    const tagW=tagWords.reduce((s,w)=>s+ctx.measureText(w).width,0)+wordGap*(tagWords.length-1);
+    const logoH=sz*.9;
+    const blockH=labelFs*1.55+tagGap+logoH;
+    const totalW=Math.max(vw+logoGap+aw,tagW);
+    const blockCenterY=cy-H*.03;
+    const blockTop=blockCenterY-blockH/2;
+    return{fs:sz,verveW:vw,arrayW:aw,logoGap,tagGap,labelFs,logoH,totalW,blockH,wordGap,blockCenterY,blockTop,tagWords};
+  };
+  let m=measure(fs);
+  while((m.totalW>maxW||m.blockH>maxBlockH)&&fs>52){fs-=2;m=measure(fs);}
+  heroMetricsCache={W,H,data:m};
+  return m;
+}
+
+function scrollPhase(p,start,end){
+  const span=end-start;
+  if(span<=0)return p>=end?1:0;
+  return smoothstep(Math.max(0,Math.min(1,(p-start)/span)));
+}
+
+function drawFocalMonumentGlow(fx,fy,emerge,logoOut,t){
+  if(emerge<0.02)return;
+  const pulse=Math.sin(t*.35)*.5+.5;
+  const mix=emerge*(0.45+logoOut*.55);
+  const r=Math.min(W,H)*(.12+emerge*.22+pulse*.02);
+  ctx.save();
+  const g=ctx.createRadialGradient(fx,fy,0,fx,fy,r*2.2);
+  g.addColorStop(0,rgba(C.cyan,(.06+emerge*.14)*mix));
+  g.addColorStop(.25,rgba(C.indigo,.08*mix));
+  g.addColorStop(.55,rgba(C.violet,.04*mix));
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(fx-r*2,fy-r*2,r*4,r*4);
+  const shaft=ctx.createLinearGradient(fx,0,fx,H);
+  shaft.addColorStop(0,rgba(C.cyan,.02*mix));
+  shaft.addColorStop(.4,rgba(C.cyan,.05*emerge*mix));
+  shaft.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shaft;ctx.fillRect(fx-r*.35,0,r*.7,H*.75);
+  ctx.restore();
+}
+
+function drawIntroLogo(clarity,scrollOut,dissolve,t){
+  const alpha=clarity*scrollOut;
+  if(alpha<0.004)return;
+  const m=getHeroLogoMetrics();
+  const labelY=m.blockTop+m.labelFs*1.05;
+  const wordY=m.blockTop+m.labelFs*1.38+m.tagGap+m.logoH*.84;
+  const startX=cx-m.totalW/2;
+  const haze=(1-clarity)+dissolve*.7;
+
+  ctx.save();
+  if(haze>0.02){
+    const hg=ctx.createRadialGradient(cx,m.blockCenterY,0,cx,m.blockCenterY,m.totalW*1.15);
+    hg.addColorStop(0,rgba(C.indigo,.3*haze*alpha));
+    hg.addColorStop(.4,rgba(C.cyan,.14*haze*alpha));
+    hg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=hg;
+    ctx.fillRect(cx-m.totalW*1.2,m.blockCenterY-m.blockH*1.2,m.totalW*2.4,m.blockH*2.4);
+  }
+
+  ctx.globalAlpha=alpha*.55*clarity;
+  drawHeroTagline(m.tagWords,cx,labelY,m.labelFs,m.wordGap);
+
+  ctx.globalAlpha=alpha*clarity;
+  ctx.font=`${m.fs}px 'Bebas Neue',sans-serif`;
+  ctx.textAlign='left';
+  ctx.fillStyle=rgba(C.mist,.94*clarity);
+  ctx.shadowColor=rgba(C.indigo,.35*clarity);
+  ctx.shadowBlur=14*clarity;
+  ctx.fillText('VERVE',startX,wordY);
+  ctx.shadowBlur=0;
+  ctx.strokeStyle=rgba(C.cyan,.82*clarity);
+  ctx.lineWidth=Math.max(1.4,m.fs*.02);
+  ctx.shadowColor=rgba(C.cyan,.5*clarity);
+  ctx.shadowBlur=16*clarity;
+  ctx.strokeText('ARRAY',startX+m.verveW+m.logoGap,wordY);
+  ctx.shadowBlur=0;
+  ctx.restore();
+}
+
+// ─── MAIN DRAW — single continuous scroll timeline ─────────────
 function drawFrame(progress,t){
   ctx.clearRect(0,0,W,H);
 
-  // ── PHASE DEFINITION ──
-  // 0.00        HERO:        VERVEARRAY heading fully visible, no symbol
-  // 0.00→0.18   FADE OUT:    heading fades, particles begin
-  // 0.10→0.35   MATERIALIZE: ∞ assembles from holographic particles
-  // 0.35→0.60   APPROACH:    symbol zooms in cinematically
-  // 0.60→0.80   ENTER:       core dive — portal iris opens
-  // 0.80→1.00   INSIDE:      vertical shaft, content reveals
+  // Unified cinematic timeline (one scene, locked focal axis)
+  // 0.00–0.15  logo materializes from void
+  // 0.12–0.42  logo dissolves ↔ ∞ seeds emerge (overlap)
+  // 0.10–0.55  ∞ forms at same focal point, scroll-driven
+  // 0.45–0.72  monument approach / depth
+  // 0.65–0.88  core dive → tunnel
+  // 0.78–1.00  contact
 
-  const heroP    = Math.max(0, 1 - progress / 0.18);
-  const matP     = Math.min(1, Math.max(0, (progress - 0.10) / 0.25));
-  const approachP= Math.min(1, Math.max(0, (progress - 0.35) / 0.25));
-  const enterP   = Math.min(1, Math.max(0, (progress - 0.60) / 0.20));
-  const insideP  = Math.max(0, (progress - 0.80) / 0.20);
+  const focal=getHeroLogoMetrics();
+  const focalX=cx;
+  const focalY=focal.blockCenterY;
+
+  const introReveal=progress<0.15?Math.min(1,0.82+animT/1.4):1;
+  const introClarity=smoothstep(introReveal);
+  const logoOut=1-scrollPhase(progress,0.18,0.48);
+  const logoDissolve=scrollPhase(progress,0.18,0.42);
+  const heroP=introClarity*logoOut;
+
+  const infinitySeed=scrollPhase(progress,0.08,0.24);
+  const infinityForm=scrollPhase(progress,0.14,0.52);
+  const infinityBloom=scrollPhase(progress,0.30,0.58);
+  const infinityEmerge=Math.min(1,infinitySeed*.35+infinityForm*.75+infinityBloom*.25);
+
+  const approachP=scrollPhase(progress,0.42,0.70);
+  const enterP=scrollPhase(progress,0.62,0.84);
+  const insideP=scrollPhase(progress,0.74,0.92);
+  const contactP=scrollPhase(progress,0.78,1);
+  const tunnelFade=1-contactP*.92;
+  const matP=infinityForm;
 
   // ── DEEP SPACE BACKGROUND ──
   // Layered dark tones — midnight blue to deep graphite, NOT pure black
@@ -925,117 +1106,50 @@ function drawFrame(progress,t){
   }
   ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
 
-  // Subtle radial depth gradient — atmosphere pooling at center
-  const radG=ctx.createRadialGradient(cx,cy*.8,0,cx,cy,Math.max(W,H)*.7);
+  // Depth pool locked on focal axis (same scene, no camera jump)
+  const radG=ctx.createRadialGradient(focalX,focalY,0,focalX,focalY,Math.max(W,H)*.75);
   radG.addColorStop(0,'rgba(14,20,38,.0)');
-  radG.addColorStop(.5,'rgba(5,8,18,.25)');
+  radG.addColorStop(.45,'rgba(5,8,18,.22)');
   radG.addColorStop(1,'rgba(3,5,12,.55)');
   ctx.fillStyle=radG;ctx.fillRect(0,0,W,H);
 
-  // ── HERO HEADING — drawn on canvas behind everything ──
-  // Visible at progress=0, fades out as scroll begins
-  if(heroP > 0.01){
-    ctx.save();
-    ctx.globalAlpha = heroP;
-
-    // Pre-label
-    const labelY = cy - H * 0.08;
-    ctx.font = `${Math.floor(W*0.009)}px 'Space Grotesk', monospace`;
-    ctx.letterSpacing = '0.55em';
-    ctx.fillStyle = rgba(C.cyan, 0.55);
-    ctx.textAlign = 'center';
-    ctx.fillText('A SIGNAL INTO THE VOID', cx, labelY);
-    ctx.letterSpacing = '0';
-
-    // Main wordmark — match original CSS: clamp(5rem, 13vw, 12rem)
-    // 13vw of viewport width, min 80px, max 192px
-    const fs = Math.min(192, Math.max(80, Math.floor(W * 0.13)));
-    ctx.font = `${fs}px 'Bebas Neue', sans-serif`;
-    ctx.textAlign = 'center';
-
-    // Measure full wordmark to centre it
-    const verveW = ctx.measureText('VERVE').width;
-    const arrayW = ctx.measureText('ARRAY').width;
-    const totalW = verveW + arrayW;
-    const startX = cx - totalW / 2;
-    const wordY  = cy + fs * 0.18;
-
-    // VERVE — solid mist fill
-    ctx.textAlign = 'left';
-    ctx.fillStyle = rgba(C.mist, 0.88);
-    ctx.shadowColor = rgba(C.indigo, 0.3);
-    ctx.shadowBlur = 12;
-    ctx.fillText('VERVE', startX, wordY);
-    ctx.shadowBlur = 0;
-
-    // ARRAY — cyan outline stroke only
-    ctx.strokeStyle = rgba(C.cyan, 0.72);
-    ctx.lineWidth = 1.0;
-    ctx.shadowColor = rgba(C.cyan, 0.4);
-    ctx.shadowBlur = 10;
-    ctx.strokeText('ARRAY', startX + verveW, wordY);
-    ctx.shadowBlur = 0;
-
-    // Subtitle — small, spaced, below
-    const subY = wordY + fs * 0.38;
-    ctx.textAlign = 'center';
-    ctx.font = `300 ${Math.floor(W * 0.0065)}px 'Space Grotesk', monospace`;
-    ctx.fillStyle = rgba(C.mist, 0.28);
-    ctx.fillText('Complexity distilled. Ideas transformed. A digital company forged in the infinite.', cx, subY);
-
-    ctx.restore();
+  // ── CONTACT PAGE BACKGROUND (scroll ends here) ──
+  if(contactP>0.01){
+    drawContactRings(t,contactP);
   }
 
-  // ── ENVIRONMENTAL LAYERS ──
-  const envAlpha=Math.max(0,1-insideP*2.5);
+  // ── ENVIRONMENTAL LAYERS (continuous through logo → ∞) ──
+  const envAlpha=Math.max(0,(1-insideP*2.5)*tunnelFade);
+  drawGrid(envAlpha*(0.18+approachP*.2+infinityForm*.15)*(1-contactP*.85));
+  drawFloaters(t,envAlpha*(0.35+infinityForm*.35));
+  drawLightShafts(t,envAlpha*(0.65+infinityBloom*.35+insideP*.2));
+  drawAtmosphere(t,1);
+  drawParticles(t,envAlpha*(0.5+infinityEmerge*.35)+insideP*.35);
 
-  // Perspective grid (fades during breach/entry)
-  drawGrid(envAlpha*(0.3+approachP*.15)*matP);
+  drawScanlines(1);
 
-  // Floating distant geometry
-  drawFloaters(t, envAlpha*(0.4+matP*.3)*Math.min(1,matP*3));
+  // Focal volumetric buildup — ∞ monument awakening under dissolving logo
+  drawFocalMonumentGlow(focalX,focalY,infinityEmerge,logoOut,t);
 
-  // Volumetric light shafts from above
-  drawLightShafts(t, (envAlpha*.8+insideP*.3)*Math.min(1,matP*4));
-
-  // Atmospheric haze
-  drawAtmosphere(t, 1.0);
-
-  // Particles — present throughout, just different intensities
-  drawParticles(t, envAlpha*0.6+insideP*.4);
-
-  // Scanlines — digital interference texture
-  drawScanlines(1.0);
-
-  // ── MATERIALIZATION PRE-PHASE ──
-  // Before the symbol solidifies — converging particles + geometry grid
-  // Only starts after hero heading has fully faded (heroP === 0)
-  if(matP<0.85 && insideP<0.05 && heroP<0.01){
-    const eA=approachP*approachP*(3-2*approachP);
-    const scaleBase=Math.min(cx,cy)*0.52;
-    const scaleMat=scaleBase*(0.30+eA*.65);
-    const symCY=cy*(0.96-approachP*.08);
-    drawGeometricGrid(cx, symCY, scaleMat, matP, t);
-    drawMaterializationField(cx, symCY, scaleMat, matP, t);
+  // Particle convergence + lattice (fragmented strands in haze)
+  if(infinitySeed>0.03&&insideP<0.08){
+    const scaleBase=Math.min(cx,cy)*0.48;
+    const scaleMat=scaleBase*(0.16+infinityForm*.52+approachP*.28);
+    drawGeometricGrid(focalX,focalY,scaleMat,matP*.85,t);
+    drawMaterializationField(focalX,focalY,scaleMat,matP,t);
   }
 
-  // ── HOLOGRAPHIC INFINITY — EXTERIOR ──
-  const extAlpha=Math.max(0,(1-insideP*10)*(1-heroP));
-  if(extAlpha>0.005){
-    const symbolAlpha=Math.min(1,matP/.65)*extAlpha; // fades in with materialization
+  // ── HOLOGRAPHIC INFINITY — scroll-formed at logo focal point ──
+  const scaleBase=Math.min(cx,cy)*0.48;
+  const monumentScale=scaleBase*(0.14+infinityForm*.58+approachP*.38);
+  const diveScale=enterP*enterP*scaleBase*2.6;
+  const symScale=monumentScale+diveScale;
+  const squeeze=1-.1*(1-approachP)*(1-enterP*.5);
+  const strandAlpha=(infinitySeed*.12+infinityForm*.78+infinityBloom*.22)*Math.min(1,infinityEmerge*1.15);
+  const symbolAlpha=strandAlpha*(1-insideP*.85)*tunnelFade;
 
-    const eA=approachP*approachP*(3-2*approachP);
-    const eE=enterP*enterP*(3-2*enterP);
-    const scaleBase=Math.min(cx,cy)*0.52;
-    const scaleMult=0.32+eA*.72+eE*3.2;
-    const symScale=scaleBase*scaleMult;
-
-    // Gentle perspective squeeze at distance, pure flat as we approach
-    const squeeze=1.0-0.18*(1-eA)*(1-enterP);
-
-    const symCY=cy*(0.96-approachP*.08-enterP*.04);
-
-    drawHoloInfinity(symScale, cx, symCY, squeeze, symbolAlpha, t);
+  if(symbolAlpha>0.004){
+    drawHoloInfinity(symScale,focalX,focalY,squeeze,symbolAlpha,t);
 
     // ── Intensifying node glow — core brightens as we close in ──
     if(enterP > 0.1) {
@@ -1045,16 +1159,15 @@ function drawFrame(progress,t){
       const pulse = Math.sin(t * 2.2) * 0.5 + 0.5;
 
       // Outer volumetric bloom
-      const aura = ctx.createRadialGradient(cx, symCY, 0, cx, symCY, auraR * 2);
+      const aura = ctx.createRadialGradient(focalX, focalY, 0, focalX, focalY, auraR * 2);
       aura.addColorStop(0,   rgba(C.cyan,   (0.08 + eI * 0.22) * symbolAlpha));
       aura.addColorStop(0.3, rgba(C.indigo, (0.04 + eI * 0.08) * symbolAlpha));
       aura.addColorStop(1,   'rgba(0,0,0,0)');
       ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
 
-      // Hard bright core dot scaling up
       const coreR = 3 + eI * 14 + pulse * 3 * eI;
-      ctx.beginPath(); ctx.arc(cx, symCY, coreR, 0, Math.PI * 2);
-      const coreGrd = ctx.createRadialGradient(cx, symCY, 0, cx, symCY, coreR);
+      ctx.beginPath(); ctx.arc(focalX, focalY, coreR, 0, Math.PI * 2);
+      const coreGrd = ctx.createRadialGradient(focalX, focalY, 0, focalX, focalY, coreR);
       coreGrd.addColorStop(0, rgba(C.mist, (0.9 + pulse * 0.1) * symbolAlpha));
       coreGrd.addColorStop(0.5, rgba(C.cyan, 0.7 * symbolAlpha));
       coreGrd.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1069,7 +1182,7 @@ function drawFrame(progress,t){
           const ringR2 = (1 - ringPhase) * auraR * (0.5 + ri * 0.2);
           const ringA = (1 - ringPhase) * 0.4 * (eI - 0.3) / 0.7 * symbolAlpha;
           if(ringR2 < 2 || ringA < 0.01) continue;
-          ctx.beginPath(); ctx.arc(cx, symCY, ringR2, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(focalX, focalY, ringR2, 0, Math.PI * 2);
           ctx.strokeStyle = rgba(C.cyan, ringA);
           ctx.lineWidth = 0.8; ctx.stroke();
         }
@@ -1077,22 +1190,20 @@ function drawFrame(progress,t){
     }
 
     // ── Entry targeting reticle (appears late in approach) ──
-    const retP=Math.min(1,Math.max(0,(approachP-.5)/.5));
+    const retP=Math.min(1,Math.max(0,(approachP-.55)/.45));
     if(retP>0.01){
-      const rA=retP*extAlpha*.65;
+      const rA=retP*symbolAlpha*.55;
       ctx.save();ctx.globalAlpha=rA;
 
-      // Distance readout
       ctx.font=`${7+retP*1.5}px 'Space Grotesk',monospace`;
       ctx.fillStyle=rgba(C.cyan,.6);
       ctx.textAlign='center';
-      ctx.fillText(`∞ GATEWAY — DEPTH ${(approachP*100).toFixed(0)}%`, cx, symCY - symScale*.28 - 22);
+      ctx.fillText(`∞ GATEWAY — DEPTH ${(approachP*100).toFixed(0)}%`, focalX, focalY - symScale*.28 - 22);
 
-      // Four-corner holographic brackets
       const tick=12+retP*16, gap=8+retP*12;
       ctx.strokeStyle=rgba(C.cyan,.5+retP*.3);ctx.lineWidth=.8;
       [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sy])=>{
-        const bx=cx+sx*gap, by=symCY+sy*gap*.6;
+        const bx=focalX+sx*gap, by=focalY+sy*gap*.6;
         ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+sx*tick,by);ctx.stroke();
         ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+sy*tick*.7);ctx.stroke();
       });
@@ -1101,29 +1212,30 @@ function drawFrame(progress,t){
     }
   }
 
-  // ── CORE DIVE — portal iris opens as we enter the node ──
-  // enterP 0.6→1.0: the cyan core at the crossing begins to expand
-  // insideP 0.0→0.25: the iris dilates outward filling screen, revealing interior
-  const diveP = Math.min(1, Math.max(0, (enterP - 0.55) / 0.45)); // 0→1 as enter deepens
-  const easeD = diveP * diveP * (3 - 2 * diveP);
+  // Logo dissolves over forming ∞ — same focal point, no hard cut
+  if(heroP>0.008){
+    drawIntroLogo(introClarity,logoOut,logoDissolve,t);
+  }
 
-  if(diveP > 0.01 || insideP > 0) {
-    // Portal core — radial glow that expands from the crossing node toward full screen
-    // At diveP=0: tiny cyan pinpoint at center
-    // At diveP=1 + insideP starting: fills entire screen
+  // ── CORE DIVE — descend from monument focal point into core ──
+  const diveP = Math.min(1, Math.max(0, (enterP - 0.55) / 0.45));
+  const easeD = diveP * diveP * (3 - 2 * diveP);
+  const portalY=lerp(focalY,cy,smoothstep(enterP));
+  const portalX=focalX;
+
+  if((diveP > 0.01 || insideP > 0) && contactP < 0.45) {
     const portalR = easeD * Math.min(cx, cy) * 0.38 + insideP * Math.max(W, H) * 1.4;
-    const portalA = Math.min(1, diveP * 2.5) * Math.max(0, 1 - insideP * 3.5);
+    const portalA = Math.min(1, diveP * 2.5) * Math.max(0, 1 - insideP * 3.5) * tunnelFade;
 
     if(portalA > 0.005) {
-      // Outer atmospheric bloom
-      const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, portalR * 2.8);
+      const bloom = ctx.createRadialGradient(portalX, portalY, 0, portalX, portalY, portalR * 2.8);
       bloom.addColorStop(0, rgba(C.cyan, 0.06 * portalA));
       bloom.addColorStop(0.4, rgba(C.indigo, 0.04 * portalA));
       bloom.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = bloom; ctx.fillRect(0, 0, W, H);
 
       // Core radial iris
-      const iris = ctx.createRadialGradient(cx, cy, 0, cx, cy, portalR);
+      const iris = ctx.createRadialGradient(portalX, portalY, 0, portalX, portalY, portalR);
       iris.addColorStop(0,   rgba(C.mist,  0.92 * portalA));
       iris.addColorStop(0.12, rgba(C.cyan, 0.80 * portalA));
       iris.addColorStop(0.35, rgba(C.cyan, 0.30 * portalA));
@@ -1135,14 +1247,14 @@ function drawFrame(progress,t){
       const ringR = portalR * 0.88;
       const ringW = Math.max(1, portalR * 0.06);
       ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(portalX, portalY, ringR, 0, Math.PI * 2);
       ctx.strokeStyle = rgba(C.mist, 0.55 * portalA);
       ctx.lineWidth = ringW;
       ctx.shadowColor = rgba(C.cyan, 1); ctx.shadowBlur = ringW * 3;
       ctx.stroke(); ctx.shadowBlur = 0;
 
       // Inner ring
-      ctx.beginPath(); ctx.arc(cx, cy, ringR * 0.62, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(portalX, portalY, ringR * 0.62, 0, Math.PI * 2);
       ctx.strokeStyle = rgba(C.cyan, 0.25 * portalA);
       ctx.lineWidth = ringW * 0.4; ctx.stroke();
       ctx.restore();
@@ -1156,7 +1268,7 @@ function drawFrame(progress,t){
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
-      ctx.arc(cx, cy, wipeR, 0, Math.PI * 2, true); // counter-clockwise = hole
+      ctx.arc(portalX, portalY, wipeR, 0, Math.PI * 2, true);
       ctx.fillStyle = `rgba(5,8,18,${Math.min(1, insideP * 8)})`; // snaps dark fast
       ctx.fill();
       ctx.restore();
@@ -1164,23 +1276,23 @@ function drawFrame(progress,t){
   }
 
   // ── INSIDE HOLOGRAPHIC TUNNEL ──
-  if(insideP > 0.04) {
-    // Fade in after the portal iris is mostly open
-    const ia = Math.min(1, (insideP - 0.04) / 0.22);
+  if(insideP > 0.04 && contactP < 0.35) {
+    // Fade in after the portal iris is mostly open; fades out at contact
+    const ia = Math.min(1, (insideP - 0.04) / 0.22) * tunnelFade;
     const scaleInside = Math.min(cx, cy) * 0.52;
     const flightT = (insideP * Math.PI * 5) % (Math.PI * 2);
     drawHoloInside(flightT, scaleInside, ia, t);
   }
 
-  // ── HUD — minimal holographic telemetry ──
-  ctx.strokeStyle=rgba(C.cyan,.12);ctx.lineWidth=.8;
+  ctx.strokeStyle=rgba(C.cyan,.1);ctx.lineWidth=.8;
   [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([x,y,sx,sy])=>{
     ctx.beginPath();ctx.moveTo(x+sx*18,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*18);ctx.stroke();
   });
-  ctx.font='7px Space Grotesk,monospace';
-  ctx.fillStyle=rgba(C.cyan,.18);ctx.textAlign='left';
-  ctx.fillText(`∞ DEPTH: ${(progress*100).toFixed(1)}%`,32,H-26);
-  ctx.textAlign='right';ctx.fillText('VERVEARRAY — A SIGNAL INTO THE VOID',W-32,H-26);
+  if(progress>0.5&&heroP<0.05){
+    ctx.font='7px Space Grotesk,monospace';
+    ctx.fillStyle=rgba(C.cyan,.16);ctx.textAlign='left';
+    ctx.fillText(`∞ DEPTH: ${(progress*100).toFixed(1)}%`,32,H-26);
+  }
 }
 
 // ─── CONTENT UPDATE (unchanged) ──────────────────────────────
@@ -1190,9 +1302,6 @@ function updateContent(progress){
   const activeLocal=getSectionLocal(smoothY,activeIdx);
   const activeReveal=getRevealProgress(activeLocal,SECTION_CONFIG[activeIdx]);
 
-  // At progress=0, suppress HTML s0 — canvas hero heading shows instead
-  const canvasHeroActive = smoothY / (TOTAL - SVIRT) < 0.18;
-
   document.querySelectorAll('.cs').forEach((sec,i)=>{
     const local=getSectionLocal(smoothY,i);
     const revealProgress=getRevealProgress(local,SECTION_CONFIG[i]);
@@ -1200,8 +1309,7 @@ function updateContent(progress){
     const center=i*sp,dist=Math.abs(progress-center),range=sp*.46;
     let op=Math.max(0,1-dist/range);
     op=Math.pow(op,.65);
-    // Suppress s0 HTML while canvas hero heading is showing
-    if(i === 0 && canvasHeroActive) op = 0;
+    if(i===0)op=0;
     sec.style.opacity=op;
     sec.classList.toggle('on',op>0.05);
     let ty=(progress-center)*H*.07;
@@ -1220,11 +1328,16 @@ function updateContent(progress){
     d.classList.toggle('hold',i===activeIdx&&activeReveal>0&&activeReveal<1);
   });
 
-  const entered=progress>0.48;
-  document.getElementById('nav').classList.toggle('show',entered);
-  document.getElementById('side-dots').classList.toggle('show',entered);
-  document.getElementById('ticker').classList.toggle('show',entered);
-  document.getElementById('shint').style.opacity=smoothY<100?'1':'0';
+  const introDone=progress>0.55;
+  const onContact=activeIdx===SECTIONS-1;
+  document.getElementById('nav').classList.toggle('show',introDone);
+  document.getElementById('side-dots').classList.toggle('show',introDone);
+  document.getElementById('ticker').classList.toggle('show',introDone||onContact);
+  document.getElementById('shint').style.opacity=progress<0.12&&logoOut>0.2?'1':'0';
+  // Last section: contact — scroll cannot go further
+  if(activeIdx===SECTIONS-1&&activeLocal>0.92){
+    scrollY=Math.min(scrollY,(SECTIONS-1)*SVIRT);
+  }
 }
 
 // ─── CURSOR ───────────────────────────────────────────────────
@@ -1240,13 +1353,19 @@ document.querySelectorAll('a,button,.ncard,.step,.sdot,.sbtn').forEach(el=>{
 // ─── MAIN LOOP ────────────────────────────────────────────────
 let lastT=performance.now();
 (function loop(now){
-  const dt=Math.min((now-lastT)/1000,.05);lastT=now;animT+=dt;
-  scrollY+=wheelQ*0.32;wheelQ*=.74;
-  if(Math.abs(wheelQ)<.1)wheelQ=0;
-  scrollY=Math.max(0,Math.min((SECTIONS-1)*SVIRT,scrollY));
-  smoothY+=(scrollY-smoothY)*0.14;
-  const progress=smoothY/(TOTAL-SVIRT);
-  updateContent(progress);drawFrame(progress,animT);
+  try{
+    if(W<2||H<2)resize();
+    const dt=Math.min((now-lastT)/1000,.05);lastT=now;animT+=dt;
+    scrollY+=wheelQ*0.38;wheelQ*=.72;
+    if(Math.abs(wheelQ)<.1)wheelQ=0;
+    scrollY=Math.max(0,Math.min((SECTIONS-1)*SVIRT,scrollY));
+    smoothY+=(scrollY-smoothY)*0.14;
+    const progress=smoothY/(TOTAL-SVIRT);
+    updateContent(progress);
+    drawFrame(progress,animT);
+  }catch(err){
+    console.error('draw loop error:',err);
+  }
   requestAnimationFrame(loop);
 })(performance.now());
 </script>
