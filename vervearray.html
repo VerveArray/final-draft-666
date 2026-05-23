@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VERVEARRAY</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;cursor:none!important;}
+
+/* ── HOLOGRAPHIC DARK PALETTE ── */
+:root{
+  --ink:       #050a12;
+  --deep:      #080f1c;
+  --void:      #0a0d18;
+  --mid:       #0e1628;
+  --graphite:  #141c2e;
+  --steel:     #1c2740;
+  --cyan:      #4fc3d4;
+  --cyan-dim:  #1e4a54;
+  --violet:    #7b5ea7;
+  --violet-dim:#2a1e42;
+  --indigo:    #3d52a0;
+  --mist:      #8ab4c8;
+  --smoke:     rgba(140,180,210,0.12);
+  --edge:      rgba(79,195,212,0.55);
+  --text:      #c8dde8;
+  --text-dim:  #526a80;
+  --accent:    #4fc3d4;
+  --accent2:   #7b5ea7;
+}
+
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);font-family:'Space Grotesk',sans-serif;color:var(--text);}
+
+/* Custom cursor — cyan holographic */
+#cur{position:fixed;width:6px;height:6px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .16s,height .16s;box-shadow:0 0 12px var(--cyan);}
+#cur-r{position:fixed;width:28px;height:28px;border:1px solid rgba(79,195,212,.35);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .22s;}
+#c{position:fixed;inset:0;z-index:0;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:space-between;align-items:center;padding:1.4rem 3.5rem;pointer-events:all;opacity:0;transition:opacity 1.8s;border-bottom:1px solid rgba(79,195,212,.06);background:rgba(5,10,18,.55);backdrop-filter:blur(24px);}
+nav.show{opacity:1;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.28em;color:var(--text);text-decoration:none;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;transition:color .3s;}
+.nav-links a:hover{color:var(--cyan);}
+
+/* ── SIDE DOTS ── */
+#side-dots{position:fixed;right:2.4rem;top:50%;transform:translateY(-50%);z-index:500;display:flex;flex-direction:column;gap:11px;pointer-events:all;opacity:0;transition:opacity 1.8s;}
+#side-dots.show{opacity:1;}
+.sdot{width:5px;height:5px;border-radius:50%;border:1px solid rgba(79,195,212,.22);background:transparent;transition:all .5s;}
+.sdot.on{background:var(--cyan);box-shadow:0 0 10px var(--cyan);transform:scale(1.55);}
+.sdot.on.hold{animation:sdotPulse 2.4s ease-in-out infinite;}
+@keyframes sdotPulse{0%,100%{transform:scale(1.55);box-shadow:0 0 10px var(--cyan);}50%{transform:scale(1.9);box-shadow:0 0 20px rgba(79,195,212,.8);}}
+
+/* ── SCROLL HINT ── */
+#shint{position:fixed;bottom:4.5vh;left:50%;transform:translateX(-50%);z-index:500;text-align:center;pointer-events:none;transition:opacity 1.2s;}
+#shint span{display:block;font-size:.5rem;letter-spacing:.48em;text-transform:uppercase;color:rgba(79,195,212,.35);margin-bottom:.55rem;}
+.sbar{width:1px;height:48px;background:linear-gradient(to bottom,var(--cyan),transparent);margin:0 auto;animation:sb 2.2s ease-in-out infinite;}
+@keyframes sb{0%,100%{opacity:.15;transform:scaleY(.5);}50%{opacity:.7;transform:scaleY(1);}}
+
+/* ── TICKER ── */
+#ticker{position:fixed;bottom:0;left:0;right:0;z-index:500;padding:.42rem 0;border-top:1px solid rgba(79,195,212,.08);background:rgba(5,10,18,.82);backdrop-filter:blur(20px);overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.8s;}
+#ticker.show{opacity:1;}
+.ttrack{display:flex;gap:2.8rem;animation:tc 38s linear infinite;white-space:nowrap;}
+@keyframes tc{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.ti{font-family:'Bebas Neue',sans-serif;font-size:.62rem;letter-spacing:.3em;color:rgba(79,195,212,.18);flex-shrink:0;}
+.ti.l{color:rgba(79,195,212,.5);}
+
+/* ── SECTIONS ── */
+.cs{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;will-change:opacity,transform;}
+.cs.on{pointer-events:all;}
+.word{display:inline-block;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;margin-right:.2em;}
+.word.show{opacity:1;transform:none;}
+
+.split{width:100%;height:100%;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;padding:0 7vw;}
+.split-l{padding-right:4vw;}
+.split-r{padding-left:4vw;border-left:1px solid rgba(79,195,212,.1);display:flex;flex-direction:column;}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:.68rem;letter-spacing:.5em;color:rgba(79,195,212,.3);margin-bottom:1rem;display:block;}
+.sh{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.6vw,4.6rem);line-height:.88;letter-spacing:.02em;color:var(--text);}
+.sh .ho{-webkit-text-stroke:1px var(--cyan);color:transparent;}
+.sp{font-size:.78rem;color:var(--text-dim);line-height:1.9;max-width:330px;margin-top:1rem;}
+.slabel{font-size:.5rem;letter-spacing:.5em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.2rem;display:flex;align-items:center;gap:.8rem;}
+.slabel::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(79,195,212,.3),transparent);}
+
+/* Node cards */
+.ncard{padding:1.1rem 0 1.1rem 1rem;border-left:1px solid rgba(79,195,212,.08);border-bottom:1px solid rgba(79,195,212,.05);position:relative;transition:padding-left .35s;}
+.ncard::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:1px;background:var(--cyan);transform:scaleY(0);transform-origin:bottom;transition:transform .38s;}
+.ncard:hover::before{transform:scaleY(1);}
+.ncard:hover{padding-left:1.5rem;}
+.nk{font-size:.46rem;letter-spacing:.4em;text-transform:uppercase;color:var(--cyan);opacity:.4;margin-bottom:.2rem;}
+.ncard h3{font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.18rem;}
+.ncard p{font-size:.7rem;color:var(--text-dim);line-height:1.58;}
+
+/* Section 0 */
+#s0{flex-direction:column;text-align:center;padding:0 4vw;}
+.h0-pre{font-size:.55rem;letter-spacing:.6em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.3rem;display:block;opacity:.7;}
+.h0-main{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,13vw,12rem);line-height:.82;letter-spacing:.06em;color:var(--text);display:block;}
+.h0-ho{-webkit-text-stroke:2px var(--cyan);color:transparent;}
+.h0-sub{font-size:.78rem;color:var(--text-dim);line-height:1.85;max-width:360px;margin-top:1rem;display:block;}
+
+/* Section 2 */
+#s2{flex-direction:column;text-align:center;padding:0 8vw;position:relative;}
+.ghost-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);font-family:'Bebas Neue',sans-serif;font-size:clamp(9rem,25vw,23rem);-webkit-text-stroke:1px rgba(79,195,212,.04);color:transparent;white-space:nowrap;pointer-events:none;animation:gb 6s ease-in-out infinite;z-index:0;}
+@keyframes gb{0%,100%{opacity:.3;}50%{opacity:.7;}}
+.s2-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.stmt-pre{font-size:.52rem;letter-spacing:.5em;text-transform:uppercase;color:var(--cyan);opacity:.6;margin-bottom:1.3rem;}
+.stmt-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,7.5rem);line-height:.86;letter-spacing:.03em;max-width:860px;color:var(--text);}
+.stmt-h .ho{-webkit-text-stroke:1px var(--cyan);color:transparent;}
+.stmt-rule{width:55px;height:1px;background:linear-gradient(to right,var(--cyan),transparent);margin:1.8rem auto;}
+.stmt-foot{font-size:.76rem;color:var(--text-dim);line-height:1.8;max-width:460px;}
+
+/* Section 3 */
+#s3{padding:0 7vw;align-items:stretch;}
+.s3w{width:100%;height:100vh;display:flex;flex-direction:column;justify-content:center;}
+.s3h{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4.2vw,4.2rem);line-height:.88;margin-bottom:3vh;color:var(--text);}
+.s3h .ho{-webkit-text-stroke:1px var(--cyan);color:transparent;}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(79,195,212,.06);}
+.step{background:rgba(8,15,28,.75);padding:2rem 1.5rem;position:relative;transition:background .4s,border-top-color .4s;border-top:2px solid transparent;display:flex;flex-direction:column;backdrop-filter:blur(8px);}
+.step:hover{background:rgba(14,22,40,.92);border-top-color:var(--cyan);}
+.step-icon{font-size:1.3rem;margin-bottom:.9rem;opacity:.5;color:var(--cyan);}
+.step h3{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;line-height:1;margin-bottom:.5rem;color:var(--text);}
+.step p{font-size:.7rem;color:var(--text-dim);line-height:1.65;}
+.step::after{content:'';position:absolute;right:0;top:25%;bottom:25%;width:1px;background:linear-gradient(to bottom,transparent,rgba(79,195,212,.1),transparent);}
+.step:last-child::after{display:none;}
+
+/* Section 4 */
+#s4{padding:0 7vw;}
+.s4g{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100vh;}
+.s4l{padding-right:5vw;}
+.s4r{padding-left:5vw;border-left:1px solid rgba(79,195,212,.1);}
+.cform{display:flex;flex-direction:column;gap:1.2rem;}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.cfield{display:flex;flex-direction:column;gap:.28rem;}
+.cfield label{font-size:.48rem;letter-spacing:.38em;text-transform:uppercase;color:rgba(79,195,212,.3);}
+.cfield input,.cfield textarea{background:transparent;border:none;border-bottom:1px solid rgba(79,195,212,.15);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:.8rem;padding:.5rem 0;outline:none;width:100%;transition:border-color .3s;}
+.cfield input:focus,.cfield textarea:focus{border-color:var(--cyan);}
+.cfield textarea{resize:none;height:72px;}
+.sbtn{align-self:flex-start;background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:'Space Grotesk',sans-serif;font-size:.56rem;letter-spacing:.32em;text-transform:uppercase;padding:.7rem 2rem;position:relative;overflow:hidden;transition:color .38s;}
+.sbtn::before{content:'';position:absolute;inset:0;background:var(--cyan);transform:translateX(-101%);transition:transform .38s;}
+.sbtn:hover::before{transform:translateX(0);}
+.sbtn:hover{color:var(--void);}
+.sbtn span{position:relative;z-index:1;}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-r"></div>
+<canvas id="c"></canvas>
+
+<nav id="nav">
+  <a href="#" class="logo">VERVEARRAY</a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="navTo(1);return false;">Origin</a></li>
+    <li><a href="#" onclick="navTo(2);return false;">Mission</a></li>
+    <li><a href="#" onclick="navTo(3);return false;">Process</a></li>
+    <li><a href="#" onclick="navTo(4);return false;">Contact</a></li>
+  </ul>
+</nav>
+<div id="side-dots">
+  <div class="sdot on" data-i="0"></div><div class="sdot" data-i="1"></div>
+  <div class="sdot" data-i="2"></div><div class="sdot" data-i="3"></div><div class="sdot" data-i="4"></div>
+</div>
+<div id="shint"><span>Scroll to enter</span><div class="sbar"></div></div>
+
+<div class="cs" id="s0">
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <span class="h0-pre"><span class="word">A</span><span class="word">signal</span><span class="word">into</span><span class="word">the</span><span class="word">void</span></span>
+    <span class="h0-main"><span class="word">VERVE</span><span class="word h0-ho">ARRAY</span></span>
+    <span class="h0-sub"><span class="word">Complexity</span><span class="word">distilled.</span><span class="word">Ideas</span><span class="word">transformed.</span><span class="word">A</span><span class="word">digital</span><span class="word">company</span><span class="word">forged</span><span class="word">in</span><span class="word">the</span><span class="word">infinite.</span></span>
+  </div>
+</div>
+<div class="cs" id="s1">
+  <div class="split">
+    <div class="split-l">
+      <span class="snum"><span class="word">∞ ORIGIN</span></span>
+      <h2 class="sh"><span class="word">A DIGITAL</span><br><span class="word">COMPANY</span><br><span class="word ho">BEYOND</span><br><span class="word">THE ORDINARY</span></h2>
+      <p class="sp"><span class="word">Layer after layer, complexity distilled into systems that unlock new levels of value.</span></p>
+    </div>
+    <div class="split-r">
+      <div class="ncard"><div class="nk">Node 001</div><h3>Feel Before You See</h3><p>Emphasis on human contact — converting ideas into future and success through empathy-driven design.</p></div>
+      <div class="ncard"><div class="nk">Node 002</div><h3>Agnostic Faith</h3><p>Technology is a means, not an end. The right tools for every challenge, always future-ready.</p></div>
+      <div class="ncard"><div class="nk">Node 003</div><h3>Improve Your Perspective</h3><p>Layer after layer, complexity distilled into systems unlocking value at every iteration.</p></div>
+      <div class="ncard"><div class="nk">Node 004</div><h3>Rhythm in Chaos</h3><p>Order in flux. We find the signal in the noise and build structures that endure infinite cycles.</p></div>
+    </div>
+  </div>
+</div>
+<div class="cs" id="s2">
+  <div class="ghost-bg">VERVE</div>
+  <div class="s2-inner">
+    <p class="stmt-pre"><span class="word">Our belief</span></p>
+    <h2 class="stmt-h"><span class="word">WE DON'T BUILD</span><br><span class="word">PRODUCTS.</span><br><span class="word">WE BUILD</span><span class="word ho">FUTURES.</span></h2>
+    <div class="stmt-rule"></div>
+    <p class="stmt-foot"><span class="word">Every line of code, every pixel, every strategy is an act of transformation. We convert complexity into clarity.</span></p>
+  </div>
+</div>
+<div class="cs" id="s3">
+  <div class="s3w">
+    <div class="slabel"><span class="word">Our alignment</span></div>
+    <h2 class="s3h"><span class="word">HOW WE MOVE</span><span class="word ho"> FORWARD</span></h2>
+    <div class="steps-grid">
+      <div class="step"><div class="step-icon">◈</div><h3>Discover</h3><p>We listen before we build. Deep discovery to understand your world and ambitions without assumptions.</p></div>
+      <div class="step"><div class="step-icon">◉</div><h3>Architect</h3><p>Strategy and structure first. Systems that are technically rigorous and human at their core.</p></div>
+      <div class="step"><div class="step-icon">◌</div><h3>Execute</h3><p>Precision delivery. Cross-functional teams aligned to one outcome — shipping with zero compromise.</p></div>
+      <div class="step"><div class="step-icon">◎</div><h3>Evolve</h3><p>The loop never ends. We measure, learn, adapt — every deployment a launchpad for growth.</p></div>
+    </div>
+  </div>
+</div>
+<div class="cs" id="s4">
+  <div class="s4g">
+    <div class="s4l">
+      <div class="slabel"><span class="word">Connect</span></div>
+      <h2 class="sh" style="font-size:clamp(2.8rem,5.5vw,5.2rem);"><span class="word">LET'S BUILD</span><br><span class="word">THE</span><span class="word ho"> FUTURE</span></h2>
+      <p class="sp"><span class="word">Exit the loop and start something real.</span></p>
+      <div style="margin-top:1.6rem;display:flex;flex-direction:column;gap:.4rem;">
+        <p style="font-size:.58rem;letter-spacing:.18em;color:var(--text-dim);">VIA DEI TIGLI 18A — VERONA, IT</p>
+        <p style="font-size:.58rem;letter-spacing:.18em;color:rgba(79,195,212,.35);">hello@vervearray.io</p>
+      </div>
+    </div>
+    <div class="s4r">
+      <div class="cform">
+        <div class="crow">
+          <div class="cfield"><label>Name</label><input type="text" placeholder="Your name"></div>
+          <div class="cfield"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+        </div>
+        <div class="cfield"><label>Subject</label><input type="text" placeholder="What's your mission?"></div>
+        <div class="cfield"><label>Message</label><textarea placeholder="Describe your project..."></textarea></div>
+        <button class="sbtn"><span>Transmit →</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ticker">
+  <div class="ttrack">
+    <span class="ti l">VERVEARRAY</span><span class="ti">·</span><span class="ti">CONSULTING</span><span class="ti l">·</span><span class="ti">CODING</span><span class="ti">·</span><span class="ti l">DESIGN</span><span class="ti">·</span><span class="ti">AI SYSTEMS</span><span class="ti l">·</span><span class="ti">MARKETING</span><span class="ti">·</span><span class="ti l">INTO THE LOOP</span><span class="ti">·</span><span class="ti">BRANDING</span><span class="ti l">·</span><span class="ti">STRATEGY</span><span class="ti">·</span>
+    <span class="ti l">VERVEARRAY</span><span class="ti">·</span><span class="ti">CONSULTING</span><span class="ti l">·</span><span class="ti">CODING</span><span class="ti">·</span><span class="ti l">DESIGN</span><span class="ti">·</span><span class="ti">AI SYSTEMS</span><span class="ti l">·</span><span class="ti">MARKETING</span><span class="ti">·</span><span class="ti l">INTO THE LOOP</span><span class="ti">·</span><span class="ti">BRANDING</span><span class="ti l">·</span><span class="ti">STRATEGY</span><span class="ti">·</span>
+  </div>
+</div>
+
+<script>
+// ─── SCROLL ENGINE (unchanged) ─────────────────────────────────
+const SECTIONS=5, SVIRT=1800, TOTAL=SECTIONS*SVIRT;
+const SECTION_CONFIG=[
+  {holdStrength:0.92,revealSpeed:0.0015,momentumDamping:0.18},
+  {holdStrength:0.88,revealSpeed:0.0018,momentumDamping:0.22},
+  {holdStrength:0.85,revealSpeed:0.0020,momentumDamping:0.25},
+  {holdStrength:0.75,revealSpeed:0.0025,momentumDamping:0.30},
+  {holdStrength:0.55,revealSpeed:0.0030,momentumDamping:0.35}
+];
+let scrollY=0, smoothY=0, wheelQ=0;
+
+function getSectionIndex(y){return Math.min(SECTIONS-1,Math.max(0,Math.floor(y/SVIRT)));}
+function getSectionLocal(y,i){return Math.max(0,Math.min(1,(y-i*SVIRT)/SVIRT));}
+function smoothstep(t){return t*t*(3-2*t);}
+function getRevealProgress(local,config){
+  const zone=0.42+(1-config.holdStrength)*0.38;
+  return smoothstep(Math.max(0,Math.min(1,local/zone)));
+}
+function applyScrollDrivenReveal(secEl,revealProgress){
+  const words=secEl.querySelectorAll('.word');
+  if(!words.length)return;
+  const visibleWords=Math.floor(revealProgress*words.length);
+  words.forEach((word,index)=>{word.classList.toggle('show',index<=visibleWords);});
+}
+
+window.addEventListener('wheel',e=>{e.preventDefault();wheelQ+=e.deltaY*1.05;},{passive:false});
+let ty0=0;
+window.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;},{passive:true});
+window.addEventListener('touchmove',e=>{const dy=ty0-e.touches[0].clientY;wheelQ+=dy*2;ty0=e.touches[0].clientY;e.preventDefault();},{passive:false});
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='PageDown')wheelQ+=SVIRT*.9;
+  if(e.key==='ArrowUp'||e.key==='PageUp')wheelQ-=SVIRT*.9;
+});
+window.navTo=i=>{
+  i=Math.max(0,Math.min(SECTIONS-1,i));
+  scrollY=i*SVIRT;
+  smoothY=scrollY;
+  wheelQ=0;
+};
+document.querySelectorAll('.sdot').forEach(d=>d.addEventListener('click',()=>window.navTo(+d.dataset.i)));
+
+// ─── CANVAS ────────────────────────────────────────────────────
+const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
+let W,H,cx,cy;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;cx=W/2;cy=H/2;}
+resize(); window.addEventListener('resize',resize);
+
+// ─── LEMNISCATE (Bernoulli figure-8) ──────────────────────────
+// x = a·cos(t)/(1+sin²t),  y = a·sin(t)·cos(t)/(1+sin²t)
+function lemXY(t,a){
+  const s=Math.sin(t),c=Math.cos(t),d=1+s*s;
+  return{x:a*c/d, y:a*s*c/d};
+}
+
+// ─── COLOUR PALETTE (holographic) ─────────────────────────────
+const C={
+  bg0:    [5,  10, 18],
+  bg1:    [8,  14, 26],
+  bg2:    [10, 16, 32],
+  cyan:   [79, 195,212],
+  violet: [123,94, 167],
+  indigo: [61, 82, 160],
+  mist:   [138,180,210],
+  steel:  [28, 39, 64],
+};
+
+function rgba(rgb,a){return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;}
+function lerp(a,b,t){return a+(b-a)*t;}
+
+// ─── GEOMETRIC GRID (holographic floor plane) ─────────────────
+// Vanishing-point perspective grid radiating from center-bottom
+function drawGrid(alpha){
+  if(alpha<0.005)return;
+  ctx.save();ctx.globalAlpha=alpha;
+
+  const vx=cx, vy=H*.62; // vanishing point
+  const gridBase=H;
+  const COL='rgba(61,82,160,';
+
+  // Radial lines from vanishing point
+  const LINES=28;
+  for(let i=0;i<=LINES;i++){
+    const t=i/LINES;
+    const bx=-W*.1+t*W*1.2;
+    const a=0.04+Math.abs(t-0.5)*.02;
+    ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(bx,gridBase);
+    ctx.strokeStyle=COL+a+')';ctx.lineWidth=.6;ctx.stroke();
+  }
+
+  // Horizontal parallels — spaced by perspective
+  const ROWS=14;
+  for(let i=1;i<=ROWS;i++){
+    const p=Math.pow(i/ROWS,1.8);
+    const fy=vy+(gridBase-vy)*p;
+    const w=(fy-vy)/(gridBase-vy);
+    ctx.beginPath();ctx.moveTo(cx-cx*1.2*w,fy);ctx.lineTo(cx+cx*1.2*w,fy);
+    ctx.strokeStyle=COL+(0.03+w*.06)+')';ctx.lineWidth=.5;ctx.stroke();
+  }
+
+  // Subtle grid horizon glow
+  const hg=ctx.createLinearGradient(0,vy-30,0,vy+50);
+  hg.addColorStop(0,'rgba(61,82,160,0)');
+  hg.addColorStop(.5,`rgba(61,82,160,${.06*alpha})`);
+  hg.addColorStop(1,'rgba(61,82,160,0)');
+  ctx.fillStyle=hg;ctx.fillRect(0,vy-30,W,80);
+
+  ctx.restore();
+}
+
+// ─── FLOATING GEOMETRY (distant structures in the fog) ─────────
+const FLOATERS=Array.from({length:12},(_,i)=>({
+  angle: (i/12)*Math.PI*2 + Math.random()*.5,
+  dist:  0.32+Math.random()*.25,
+  size:  18+Math.random()*32,
+  speed: (Math.random()-.5)*.0004,
+  phase: Math.random()*Math.PI*2,
+  type:  Math.floor(Math.random()*3), // 0=diamond, 1=square, 2=cross
+}));
+
+function drawFloaters(t, alpha){
+  if(alpha<0.01)return;
+  ctx.save();
+  FLOATERS.forEach(f=>{
+    f.angle+=f.speed;
+    const fx=cx+Math.cos(f.angle)*W*f.dist;
+    const fy=cy+Math.sin(f.angle)*H*f.dist*.4;
+    const pulse=Math.sin(t*.6+f.phase)*.3+.7;
+    const a=(0.04+pulse*.04)*alpha;
+    const s=f.size*(0.85+pulse*.15);
+
+    ctx.save();ctx.translate(fx,fy);
+    ctx.strokeStyle=`rgba(61,82,160,${a})`;ctx.lineWidth=.6;
+
+    if(f.type===0){
+      ctx.rotate(Math.PI/4);
+      ctx.strokeRect(-s/2,-s/2,s,s);
+    } else if(f.type===1){
+      ctx.strokeRect(-s/2,-s*.6,s,s*1.2);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-s*.7,0);ctx.lineTo(s*.7,0);
+      ctx.moveTo(0,-s*.5);ctx.lineTo(0,s*.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+// ─── SCAN LINES (digital interference) ───────────────────────
+function drawScanlines(alpha){
+  if(alpha<0.005)return;
+  ctx.save();ctx.globalAlpha=alpha*.08;
+  // Moving scanline band
+  const band=80, speed=animT*18%H;
+  const sg=ctx.createLinearGradient(0,speed,0,speed+band);
+  sg.addColorStop(0,'rgba(79,195,212,0)');
+  sg.addColorStop(.5,'rgba(79,195,212,0.06)');
+  sg.addColorStop(1,'rgba(79,195,212,0)');
+  ctx.fillStyle=sg;ctx.fillRect(0,speed,W,band);
+
+  // Static fine lines
+  ctx.globalAlpha=alpha*.018;
+  for(let y=0;y<H;y+=3){
+    ctx.fillStyle='rgba(8,15,28,1)';
+    ctx.fillRect(0,y,W,1);
+  }
+  ctx.restore();
+}
+
+// ─── VOLUMETRIC LIGHT SHAFTS ──────────────────────────────────
+function drawLightShafts(t, alpha){
+  if(alpha<0.01)return;
+  ctx.save();
+
+  // Two slow-drifting light shafts from above
+  const shafts=[
+    {x:cx-.2*W, pulse:Math.sin(t*.18+0)*.5+.5, col:C.cyan},
+    {x:cx+.28*W, pulse:Math.sin(t*.14+2)*.5+.5, col:C.violet},
+  ];
+
+  shafts.forEach(sh=>{
+    const a=(0.03+sh.pulse*.03)*alpha;
+    const g=ctx.createLinearGradient(sh.x,0,sh.x,H*.7);
+    g.addColorStop(0,`rgba(${sh.col.join(',')},${a*.9})`);
+    g.addColorStop(.6,`rgba(${sh.col.join(',')},${a*.3})`);
+    g.addColorStop(1,`rgba(${sh.col.join(',')},0)`);
+    ctx.fillStyle=g;
+    const w=60+sh.pulse*40;
+    ctx.fillRect(sh.x-w/2,0,w,H*.7);
+  });
+
+  ctx.restore();
+}
+
+// ─── PARTICLE FIELD ────────────────────────────────────────────
+// Holographic dust — tiny luminous motes drifting upward
+const PARTICLES=Array.from({length:140},()=>({
+  x:Math.random(),
+  y:Math.random(),
+  vy:-(Math.random()*.00015+.00003),
+  r: Math.random()*.9+.15,
+  op:Math.random()*.35+.05,
+  col: Math.random()>.6 ? C.cyan : Math.random()>.5 ? C.violet : C.indigo,
+  phase: Math.random()*Math.PI*2,
+}));
+
+function drawParticles(t, alpha){
+  if(alpha<0.01)return;
+  ctx.save();
+  PARTICLES.forEach(p=>{
+    p.y=(p.y+p.vy+1)%1;
+    const flicker=Math.sin(t*1.2+p.phase)*.4+.6;
+    ctx.beginPath();
+    ctx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${p.col.join(',')},${p.op*flicker*alpha})`;
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+// ─── ATMOSPHERIC HAZE LAYERS ──────────────────────────────────
+function drawAtmosphere(t, alpha){
+  if(alpha<0.01)return;
+  ctx.save();
+
+  // Deep mid-level volumetric fog band
+  const fog=ctx.createRadialGradient(cx,H*.55,0,cx,H*.55,W*.7);
+  fog.addColorStop(0,`rgba(14,22,40,0)`);
+  fog.addColorStop(.5,`rgba(8,12,24,${.18*alpha})`);
+  fog.addColorStop(1,`rgba(5,10,18,${.35*alpha})`);
+  ctx.fillStyle=fog;ctx.fillRect(0,0,W,H);
+
+  // Rim glow — subtle cyan edge vignette at top
+  const top=ctx.createLinearGradient(0,0,0,H*.22);
+  top.addColorStop(0,`rgba(79,195,212,${.03*alpha})`);
+  top.addColorStop(1,'rgba(79,195,212,0)');
+  ctx.fillStyle=top;ctx.fillRect(0,0,W,H*.22);
+
+  // Bottom deep indigo vignette
+  const bot=ctx.createLinearGradient(0,H*.7,0,H);
+  bot.addColorStop(0,'rgba(5,8,20,0)');
+  bot.addColorStop(1,`rgba(5,8,20,${.55*alpha})`);
+  ctx.fillStyle=bot;ctx.fillRect(0,H*.7,W,H*.3);
+
+  ctx.restore();
+}
+
+// ─── HOLOGRAPHIC INFINITY SYMBOL ──────────────────────────────
+// Woven luminous ribbons forming a mathematically precise ∞.
+// Multiple layers:
+//   1. Outer volumetric glow halo
+//   2. Woven cross-lattice (geometric knit pattern)
+//   3. Primary ribbon edges (dual parallel paths with depth)
+//   4. Energy pulse — a bright node traveling along the path
+//   5. Translucent fill (refractive interior surface)
+//   6. Crossing node — bright geometric intersection marker
+
+let animT=0; // declared before use below
+
+function drawHoloInfinity(scale, cx0, cy0, squeeze, alpha, t){
+  if(alpha<0.005||scale<2)return;
+
+  const N=480;
+  const ribbonW=scale*.085;
+  const breathe=Math.sin(t*.42)*.06+.97; // very gentle
+  const sc=scale*breathe;
+
+  // ─ Path builder with normal offset ─
+  function buildPath(offset, yScale=1){
+    const pts=[];
+    for(let ni=0;ni<=N;ni++){
+      const pt=(ni/N)*Math.PI*2;
+      const p=lemXY(pt,sc);
+      const eps=.004;
+      const p2=lemXY(pt+eps,sc);
+      const tdx=p2.x-p.x, tdy=p2.y-p.y;
+      const tl=Math.sqrt(tdx*tdx+tdy*tdy)||1;
+      const nx=-tdy/tl, ny=tdx/tl;
+      pts.push({
+        x: cx0 + p.x + nx*offset,
+        y: cy0 + (p.y + ny*offset)*squeeze*yScale,
+        raw: pt
+      });
+    }
+    return pts;
+  }
+
+  ctx.save();
+
+  // ── LAYER 0: Volumetric outer bloom ──
+  const bloomLayers=[{w:60,a:.018},{w:38,a:.04},{w:20,a:.07},{w:10,a:.12}];
+  bloomLayers.forEach(bl=>{
+    const pts=buildPath(0);
+    ctx.beginPath();
+    pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.closePath();
+    ctx.strokeStyle=rgba(C.cyan,bl.a*alpha);
+    ctx.lineWidth=bl.w;
+    ctx.filter=`blur(${bl.w*.5}px)`;
+    ctx.stroke();
+    ctx.filter='none';
+  });
+
+  // Violet secondary bloom
+  const vBloom=[{w:45,a:.012},{w:22,a:.03}];
+  vBloom.forEach(bl=>{
+    const pts=buildPath(0);
+    ctx.beginPath();
+    pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.closePath();
+    ctx.strokeStyle=rgba(C.violet,bl.a*alpha);
+    ctx.lineWidth=bl.w;
+    ctx.filter=`blur(${bl.w*.5}px)`;
+    ctx.stroke();
+    ctx.filter='none';
+  });
+
+  // ── LAYER 1: Translucent refractive fill ──
+  // Two lobes filled with very subtle holographic tint
+  ctx.save();ctx.globalAlpha=alpha*.06;
+  const spinePts=buildPath(0);
+  ctx.beginPath();
+  spinePts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+  ctx.closePath();
+  const fillG=ctx.createRadialGradient(cx0,cy0,0,cx0,cy0,sc);
+  fillG.addColorStop(0,rgba(C.cyan,.18));
+  fillG.addColorStop(.4,rgba(C.indigo,.08));
+  fillG.addColorStop(1,rgba(C.violet,.04));
+  ctx.fillStyle=fillG;ctx.fill();
+  ctx.restore();
+
+  // ── LAYER 2: Geometric knit lattice (woven cross-strands) ──
+  // Sample path points and draw cross-connecting threads
+  const WEAVE_STEP=8;
+  const CROSS_REACH=ribbonW*1.1;
+  ctx.save();ctx.globalAlpha=alpha;
+  const spineArr=buildPath(0);
+  // Cross-wires perpendicular to path at intervals
+  for(let ni=0;ni<N;ni+=WEAVE_STEP){
+    const p=spineArr[ni];
+    const pt=(ni/N)*Math.PI*2;
+    const eps=.004;
+    const p2=lemXY(pt+eps,sc);
+    const tdx=p2.x-p.x,tdy=p2.y-p.y;
+    const tl=Math.sqrt(tdx*tdx+tdy*tdy)||1;
+    const nx=-tdy/tl*CROSS_REACH;
+    const ny=tdx/tl*CROSS_REACH*squeeze;
+
+    // Diagonal cross strands — gives the "woven" look
+    const phase=Math.sin(t*.3+ni*.08)*.5+.5;
+    const a=(.12+phase*.06)*alpha;
+    ctx.beginPath();
+    ctx.moveTo(p.x-nx,p.y-ny);
+    ctx.lineTo(p.x+nx,p.y+ny);
+    ctx.strokeStyle=rgba(C.indigo,a);ctx.lineWidth=.45;ctx.stroke();
+  }
+
+  // Diagonal weave — second pass offset by half step
+  for(let ni=WEAVE_STEP/2;ni<N;ni+=WEAVE_STEP){
+    const p=spineArr[Math.min(N,ni)];
+    const pt=(ni/N)*Math.PI*2;
+    const p2=lemXY(pt+.004,sc);
+    const tdx=p2.x-lemXY(pt,sc).x,tdy=p2.y-lemXY(pt,sc).y;
+    const tl=Math.sqrt(tdx*tdx+tdy*tdy)||1;
+    const nx=-tdy/tl*CROSS_REACH*.7;
+    const ny=tdx/tl*CROSS_REACH*.7*squeeze;
+
+    // Connect to 2 steps ahead creating diagonal lattice
+    const niB=Math.min(N,ni+WEAVE_STEP*2);
+    const pB=spineArr[niB];
+    const a=.07*alpha;
+    ctx.beginPath();ctx.moveTo(p.x+nx,p.y+ny);ctx.lineTo(pB.x-nx,pB.y-ny);
+    ctx.strokeStyle=rgba(C.cyan,a);ctx.lineWidth=.3;ctx.stroke();
+  }
+  ctx.restore();
+
+  // ── LAYER 3: Structural wireframe lines at multiple offsets ──
+  const wireOffsets=[
+    {off: ribbonW, col:C.cyan,   lw:1.2, a:.65},
+    {off:-ribbonW, col:C.violet, lw:.8,  a:.45},
+    {off: ribbonW*.45, col:C.mist,   lw:.4,  a:.30},
+    {off:-ribbonW*.45, col:C.indigo, lw:.4,  a:.25},
+    {off: 0,           col:C.steel,  lw:.25, a:.15}, // phantom mid-line
+  ];
+
+  wireOffsets.forEach(wo=>{
+    const pts=buildPath(wo.off);
+    ctx.save();ctx.globalAlpha=alpha*wo.a;
+    ctx.beginPath();
+    pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.closePath();
+    ctx.strokeStyle=rgba(wo.col,1);
+    ctx.lineWidth=wo.lw;
+    if(wo.lw>=1){ctx.shadowColor=rgba(wo.col,.6);ctx.shadowBlur=6;}
+    ctx.stroke();ctx.shadowBlur=0;
+    ctx.restore();
+  });
+
+  // ── LAYER 4: Top highlight shimmer on upper arc ──
+  ctx.save();ctx.globalAlpha=alpha;
+  const hilightPts=buildPath(ribbonW*.88);
+  ctx.beginPath();
+  let inHi=false;
+  hilightPts.forEach((p,i)=>{
+    const onTop=lemXY(p.raw||0,1).y<0.1;
+    if(onTop){inHi?ctx.lineTo(p.x,p.y):(ctx.moveTo(p.x,p.y),inHi=true);}
+    else{inHi=false;}
+  });
+  ctx.strokeStyle=`rgba(220,245,255,${.45*alpha})`;
+  ctx.lineWidth=ribbonW*.22;
+  ctx.shadowColor='rgba(79,195,212,.9)';ctx.shadowBlur=8;
+  ctx.stroke();ctx.shadowBlur=0;
+  ctx.restore();
+
+  // ── LAYER 5: Energy pulse node traveling along the path ──
+  const pulseT=(t*.18)%(Math.PI*2);
+  const pP=lemXY(pulseT,sc);
+  const px=cx0+pP.x, py=cy0+pP.y*squeeze;
+
+  // Pulse trail
+  const TRAIL=32;
+  for(let ti=0;ti<TRAIL;ti++){
+    const frac=ti/TRAIL;
+    const pt2=((t*.18 - ti*.04)+Math.PI*2*10)%(Math.PI*2);
+    const pp2=lemXY(pt2,sc);
+    const tx=cx0+pp2.x, ty=cy0+pp2.y*squeeze;
+    ctx.beginPath();ctx.arc(tx,ty,1.5-frac*1.2,0,Math.PI*2);
+    ctx.fillStyle=rgba(C.cyan,(1-frac)*.55*alpha);ctx.fill();
+  }
+
+  // Pulse head
+  ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);
+  ctx.fillStyle=rgba(C.mist,.9*alpha);
+  ctx.shadowColor=rgba(C.cyan,1);ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+
+  // Second pulse on violet strand
+  const pulseT2=(t*.18+Math.PI)%(Math.PI*2);
+  const pP2=lemXY(pulseT2,sc);
+  const px2=cx0+pP2.x, py2=cy0+pP2.y*squeeze;
+  ctx.beginPath();ctx.arc(px2,py2,2.5,0,Math.PI*2);
+  ctx.fillStyle=rgba(C.violet,.75*alpha);
+  ctx.shadowColor=rgba(C.violet,1);ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+
+  // ── LAYER 6: Crossing node — geometric intersection marker ──
+  const nodeR=ribbonW*.75;
+
+  // Outer diamond ring
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.translate(cx0,cy0);ctx.rotate(Math.PI/4);
+  ctx.beginPath();ctx.arc(0,0,nodeR*1.4,0,Math.PI*2);
+  ctx.strokeStyle=rgba(C.cyan,.5);ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();ctx.rect(-nodeR*.7,-nodeR*.7,nodeR*1.4,nodeR*1.4);
+  ctx.strokeStyle=rgba(C.cyan,.3);ctx.lineWidth=.5;ctx.stroke();
+  ctx.restore();
+
+  // Glowing core
+  const ng=ctx.createRadialGradient(cx0,cy0,0,cx0,cy0,nodeR*2.2);
+  ng.addColorStop(0,rgba(C.mist,.95*alpha));
+  ng.addColorStop(.35,rgba(C.cyan,.5*alpha));
+  ng.addColorStop(.7,rgba(C.indigo,.12*alpha));
+  ng.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=ng;
+  ctx.shadowColor=rgba(C.cyan,1);ctx.shadowBlur=22;
+  ctx.fillRect(cx0-nodeR*2.2,cy0-nodeR*2.2,nodeR*4.4,nodeR*4.4);
+  ctx.shadowBlur=0;
+
+  ctx.restore();
+}
+
+// ─── INSIDE VIEW (holographic tunnel) ─────────────────────────
+function drawHoloInside(flightT, scale, alpha, t){
+  if(alpha<0.01)return;
+  ctx.save();ctx.globalAlpha=alpha;
+
+  // ── VERTICAL SHAFT VIEW ──
+  // Camera looks straight UP from the core crossing point.
+  // Rings are horizontal circles ascending above the camera,
+  // drawn with perspective foreshortening so they appear as
+  // ellipses that get smaller and closer together toward the top.
+  // The shaft is centred on (cx, cy) — the core origin.
+
+  const FOV = 520;           // perspective focal length
+  const RINGS = 55;          // number of rings looking up
+  const shaftR = scale * 0.88; // radius of the shaft at ground level
+
+  // Slow upward drift — gives the sensation of floating up through the shaft
+  const drift = (t * 0.18) % 1; // 0→1 continuously
+
+  for(let i = 1; i <= RINGS; i++){
+    // Each ring sits at a depth "above" the camera.
+    // We use perspective: depth increases with ring index.
+    // Add drift so rings flow continuously upward past the camera.
+    const rawDepth = (i / RINGS + drift) % 1; // 0=close, 1=far
+    const depth = rawDepth * rawDepth; // ease: more rings bunched far away
+
+    const fwd = 20 + depth * FOV * 1.6; // world-space depth (distance above cam)
+    const s = FOV / fwd;                  // perspective scale factor
+
+    // Ring screen position: always centred horizontally,
+    // rises upward from cy (core) toward top of screen
+    const screenY = cy - (fwd - 20) * s * 0.72;
+    if(screenY < -shaftR * s * 2) continue; // fully off-screen top
+
+    const rx = shaftR * s;       // horizontal radius (perspective)
+    const ry = rx * 0.22;        // vertical radius (foreshortening — very flat ellipse)
+    if(rx < 1) continue;
+
+    const fade = 1 - rawDepth;   // near=bright, far=dim
+    const pulse = Math.sin(t * 0.9 - i * 0.14) * 0.3 + 0.7;
+    const isKey = i % 8 === 0;
+
+    // Outer ellipse — the ring itself
+    ctx.beginPath();
+    ctx.ellipse(cx, screenY, rx, ry, 0, 0, Math.PI * 2);
+    if(isKey){
+      ctx.strokeStyle = rgba(C.cyan, (0.55 + pulse * 0.25) * fade * alpha);
+      ctx.lineWidth = 1.1;
+      ctx.shadowColor = rgba(C.cyan, 0.7); ctx.shadowBlur = 7 * fade;
+    } else {
+      ctx.strokeStyle = rgba(C.indigo, (0.14 + pulse * 0.07) * fade * alpha);
+      ctx.lineWidth = 0.4; ctx.shadowBlur = 0;
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+
+    // Inner tighter ellipse (violet hue — gives the woven ribbon feel)
+    if(isKey && rx > 22){
+      ctx.beginPath();
+      ctx.ellipse(cx, screenY, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(C.violet, (0.18 + pulse * 0.1) * fade * alpha);
+      ctx.lineWidth = 0.35; ctx.stroke();
+    }
+
+    // Vertical struts connecting rings (like the ribs of the shaft)
+    if(i > 1 && i % 3 === 0){
+      const STRUTS = 12;
+      for(let si = 0; si < STRUTS; si++){
+        const ang = (si / STRUTS) * Math.PI * 2 + t * 0.04;
+        // Previous ring position (slightly closer)
+        const prevRawDepth = ((i - 3) / RINGS + drift) % 1;
+        const prevDepth = prevRawDepth * prevRawDepth;
+        const prevFwd = 20 + prevDepth * FOV * 1.6;
+        const prevS = FOV / prevFwd;
+        const prevY = cy - (prevFwd - 20) * prevS * 0.72;
+        const prevRx = shaftR * prevS;
+        const prevRy = prevRx * 0.22;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * rx,     screenY + Math.sin(ang) * ry);
+        ctx.lineTo(cx + Math.cos(ang) * prevRx, prevY   + Math.sin(ang) * prevRy);
+        ctx.strokeStyle = rgba(C.indigo, 0.08 * fade * alpha);
+        ctx.lineWidth = 0.28; ctx.stroke();
+      }
+    }
+  }
+
+  // ── Core glow at the bottom — the entry point below ──
+  // Soft cyan bloom rising from cy, reminding you where you came from
+  const coreGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(cx,cy) * 0.55);
+  coreGlow.addColorStop(0, rgba(C.cyan, (0.10 + Math.sin(t * 0.5) * 0.03) * alpha));
+  coreGlow.addColorStop(0.4, rgba(C.indigo, 0.04 * alpha));
+  coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = coreGlow; ctx.fillRect(0, 0, W, H);
+
+  // Faint vertical guide lines — two parallel lines framing the shaft centre
+  const guideX = shaftR * (FOV / (FOV * 0.2)) * 0.15;
+  ctx.save(); ctx.globalAlpha = 0.06 * alpha;
+  ctx.strokeStyle = rgba(C.cyan, 1); ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(cx - guideX, cy); ctx.lineTo(cx - guideX * 0.1, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + guideX, cy); ctx.lineTo(cx + guideX * 0.1, 0); ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+// ─── MATERIALIZATION PARTICLES ─────────────────────────────────
+// Holographic fragments that coalesce into the ∞ shape
+const MAT_PARTICLES=Array.from({length:180},(_,i)=>({
+  // distribute around where the symbol will appear
+  angle: (i/180)*Math.PI*2+Math.random()*.5,
+  dist:  Math.random()*.8+.1,
+  life:  Math.random(),
+  speed: Math.random()*.012+.005,
+  size:  Math.random()*2.5+.5,
+  col:   Math.random()>.5 ? C.cyan : C.violet,
+  phase: Math.random()*Math.PI*2,
+}));
+
+function drawMaterializationField(cx0,cy0,scale,matP,t){
+  // matP 0→1: particles converge from field to symbol outline
+  if(matP<0.01)return;
+  ctx.save();
+
+  MAT_PARTICLES.forEach((p,i)=>{
+    // Start scattered, converge toward the lemniscate path
+    const targetT=(i/180)*Math.PI*2;
+    const targetPt=lemXY(targetT,scale);
+    const targetX=cx0+targetPt.x;
+    const targetY=cy0+targetPt.y;
+
+    const scatterR=scale*p.dist*(1-matP*matP);
+    const px=lerp(cx0+Math.cos(p.angle)*scatterR, targetX, matP*matP);
+    const py=lerp(cy0+Math.sin(p.angle)*scatterR*.6, targetY, matP*matP);
+
+    const flicker=Math.sin(t*1.8+p.phase)*.5+.5;
+    const a=(0.15+flicker*.35)*Math.min(1,matP*3)*(1-Math.max(0,matP-.7)*3.3);
+    if(a<0.01)return;
+
+    ctx.beginPath();ctx.arc(px,py,p.size*(1-matP*.3),0,Math.PI*2);
+    ctx.fillStyle=rgba(p.col,a);
+    ctx.shadowColor=rgba(p.col,.5);ctx.shadowBlur=4*flicker;
+    ctx.fill();ctx.shadowBlur=0;
+  });
+
+  ctx.restore();
+}
+
+// ─── GRID MATERIALIZATION LINES ───────────────────────────────
+// Geometric reference grid lines that appear and fade as symbol forms
+function drawGeometricGrid(cx0, cy0, scale, matP, t){
+  if(matP<0.01||matP>0.95)return;
+  ctx.save();
+
+  const fadeIn=Math.min(1,matP*4);
+  const fadeOut=matP>0.7?1-(matP-.7)/.25:1;
+  const a=fadeIn*fadeOut*.18;
+  if(a<0.005){ctx.restore();return;}
+
+  // Concentric ellipses around the symbol
+  const RINGS=4;
+  for(let r=1;r<=RINGS;r++){
+    const rScale=scale*(0.4+r*.22);
+    ctx.beginPath();
+    ctx.ellipse(cx0,cy0,rScale,rScale*.5,0,0,Math.PI*2);
+    ctx.strokeStyle=rgba(C.indigo,a*(1-r/RINGS*.5));
+    ctx.lineWidth=.4;ctx.stroke();
+  }
+
+  // Radiating lines from center
+  const SPOKES=12;
+  for(let i=0;i<SPOKES;i++){
+    const ang=(i/SPOKES)*Math.PI*2+t*.02;
+    ctx.beginPath();
+    ctx.moveTo(cx0,cy0);
+    ctx.lineTo(cx0+Math.cos(ang)*scale*1.4, cy0+Math.sin(ang)*scale*.7);
+    ctx.strokeStyle=rgba(C.indigo,a*.5);ctx.lineWidth=.3;ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+// ─── MAIN DRAW ─────────────────────────────────────────────────
+function drawFrame(progress,t){
+  ctx.clearRect(0,0,W,H);
+
+  // ── PHASE DEFINITION ──
+  // 0.00        HERO:        VERVEARRAY heading fully visible, no symbol
+  // 0.00→0.18   FADE OUT:    heading fades, particles begin
+  // 0.10→0.35   MATERIALIZE: ∞ assembles from holographic particles
+  // 0.35→0.60   APPROACH:    symbol zooms in cinematically
+  // 0.60→0.80   ENTER:       core dive — portal iris opens
+  // 0.80→1.00   INSIDE:      vertical shaft, content reveals
+
+  const heroP    = Math.max(0, 1 - progress / 0.18);
+  const matP     = Math.min(1, Math.max(0, (progress - 0.10) / 0.25));
+  const approachP= Math.min(1, Math.max(0, (progress - 0.35) / 0.25));
+  const enterP   = Math.min(1, Math.max(0, (progress - 0.60) / 0.20));
+  const insideP  = Math.max(0, (progress - 0.80) / 0.20);
+
+  // ── DEEP SPACE BACKGROUND ──
+  // Layered dark tones — midnight blue to deep graphite, NOT pure black
+  const bgG=ctx.createLinearGradient(0,0,0,H);
+  if(insideP>0){
+    const w=Math.min(1,insideP*2.5);
+    // Inside: deep indigo/violet interior — slightly warmer
+    bgG.addColorStop(0,`rgb(${Math.floor(8+w*6)},${Math.floor(10+w*8)},${Math.floor(22+w*12)})`);
+    bgG.addColorStop(.5,`rgb(${Math.floor(6+w*4)},${Math.floor(8+w*6)},${Math.floor(18+w*10)})`);
+    bgG.addColorStop(1,`rgb(${Math.floor(5+w*3)},${Math.floor(7+w*4)},${Math.floor(15+w*8)})`);
+  } else {
+    // Outside: midnight blue atmosphere
+    bgG.addColorStop(0,'rgb(5,8,18)');    // near-dark midnight blue top
+    bgG.addColorStop(.35,'rgb(8,12,22)'); // deep navy
+    bgG.addColorStop(.7,'rgb(10,14,26)'); // graphite-indigo
+    bgG.addColorStop(1,'rgb(8,11,20)');   // deep gunmetal base
+  }
+  ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
+
+  // Subtle radial depth gradient — atmosphere pooling at center
+  const radG=ctx.createRadialGradient(cx,cy*.8,0,cx,cy,Math.max(W,H)*.7);
+  radG.addColorStop(0,'rgba(14,20,38,.0)');
+  radG.addColorStop(.5,'rgba(5,8,18,.25)');
+  radG.addColorStop(1,'rgba(3,5,12,.55)');
+  ctx.fillStyle=radG;ctx.fillRect(0,0,W,H);
+
+  // ── HERO HEADING — drawn on canvas behind everything ──
+  // Visible at progress=0, fades out as scroll begins
+  if(heroP > 0.01){
+    ctx.save();
+    ctx.globalAlpha = heroP;
+
+    // Pre-label
+    const labelY = cy - H * 0.08;
+    ctx.font = `${Math.floor(W*0.009)}px 'Space Grotesk', monospace`;
+    ctx.letterSpacing = '0.55em';
+    ctx.fillStyle = rgba(C.cyan, 0.55);
+    ctx.textAlign = 'center';
+    ctx.fillText('A SIGNAL INTO THE VOID', cx, labelY);
+    ctx.letterSpacing = '0';
+
+    // Main wordmark — match original CSS: clamp(5rem, 13vw, 12rem)
+    // 13vw of viewport width, min 80px, max 192px
+    const fs = Math.min(192, Math.max(80, Math.floor(W * 0.13)));
+    ctx.font = `${fs}px 'Bebas Neue', sans-serif`;
+    ctx.textAlign = 'center';
+
+    // Measure full wordmark to centre it
+    const verveW = ctx.measureText('VERVE').width;
+    const arrayW = ctx.measureText('ARRAY').width;
+    const totalW = verveW + arrayW;
+    const startX = cx - totalW / 2;
+    const wordY  = cy + fs * 0.18;
+
+    // VERVE — solid mist fill
+    ctx.textAlign = 'left';
+    ctx.fillStyle = rgba(C.mist, 0.88);
+    ctx.shadowColor = rgba(C.indigo, 0.3);
+    ctx.shadowBlur = 12;
+    ctx.fillText('VERVE', startX, wordY);
+    ctx.shadowBlur = 0;
+
+    // ARRAY — cyan outline stroke only
+    ctx.strokeStyle = rgba(C.cyan, 0.72);
+    ctx.lineWidth = 1.0;
+    ctx.shadowColor = rgba(C.cyan, 0.4);
+    ctx.shadowBlur = 10;
+    ctx.strokeText('ARRAY', startX + verveW, wordY);
+    ctx.shadowBlur = 0;
+
+    // Subtitle — small, spaced, below
+    const subY = wordY + fs * 0.38;
+    ctx.textAlign = 'center';
+    ctx.font = `300 ${Math.floor(W * 0.0065)}px 'Space Grotesk', monospace`;
+    ctx.fillStyle = rgba(C.mist, 0.28);
+    ctx.fillText('Complexity distilled. Ideas transformed. A digital company forged in the infinite.', cx, subY);
+
+    ctx.restore();
+  }
+
+  // ── ENVIRONMENTAL LAYERS ──
+  const envAlpha=Math.max(0,1-insideP*2.5);
+
+  // Perspective grid (fades during breach/entry)
+  drawGrid(envAlpha*(0.3+approachP*.15)*matP);
+
+  // Floating distant geometry
+  drawFloaters(t, envAlpha*(0.4+matP*.3)*Math.min(1,matP*3));
+
+  // Volumetric light shafts from above
+  drawLightShafts(t, (envAlpha*.8+insideP*.3)*Math.min(1,matP*4));
+
+  // Atmospheric haze
+  drawAtmosphere(t, 1.0);
+
+  // Particles — present throughout, just different intensities
+  drawParticles(t, envAlpha*0.6+insideP*.4);
+
+  // Scanlines — digital interference texture
+  drawScanlines(1.0);
+
+  // ── MATERIALIZATION PRE-PHASE ──
+  // Before the symbol solidifies — converging particles + geometry grid
+  // Only starts after hero heading has fully faded (heroP === 0)
+  if(matP<0.85 && insideP<0.05 && heroP<0.01){
+    const eA=approachP*approachP*(3-2*approachP);
+    const scaleBase=Math.min(cx,cy)*0.52;
+    const scaleMat=scaleBase*(0.30+eA*.65);
+    const symCY=cy*(0.96-approachP*.08);
+    drawGeometricGrid(cx, symCY, scaleMat, matP, t);
+    drawMaterializationField(cx, symCY, scaleMat, matP, t);
+  }
+
+  // ── HOLOGRAPHIC INFINITY — EXTERIOR ──
+  const extAlpha=Math.max(0,(1-insideP*10)*(1-heroP));
+  if(extAlpha>0.005){
+    const symbolAlpha=Math.min(1,matP/.65)*extAlpha; // fades in with materialization
+
+    const eA=approachP*approachP*(3-2*approachP);
+    const eE=enterP*enterP*(3-2*enterP);
+    const scaleBase=Math.min(cx,cy)*0.52;
+    const scaleMult=0.32+eA*.72+eE*3.2;
+    const symScale=scaleBase*scaleMult;
+
+    // Gentle perspective squeeze at distance, pure flat as we approach
+    const squeeze=1.0-0.18*(1-eA)*(1-enterP);
+
+    const symCY=cy*(0.96-approachP*.08-enterP*.04);
+
+    drawHoloInfinity(symScale, cx, symCY, squeeze, symbolAlpha, t);
+
+    // ── Intensifying node glow — core brightens as we close in ──
+    if(enterP > 0.1) {
+      const nodeIntensity = Math.min(1, (enterP - 0.1) / 0.9);
+      const eI = nodeIntensity * nodeIntensity * (3 - 2 * nodeIntensity);
+      const auraR = (40 + eI * 180) * (symScale / (Math.min(cx,cy)*0.52));
+      const pulse = Math.sin(t * 2.2) * 0.5 + 0.5;
+
+      // Outer volumetric bloom
+      const aura = ctx.createRadialGradient(cx, symCY, 0, cx, symCY, auraR * 2);
+      aura.addColorStop(0,   rgba(C.cyan,   (0.08 + eI * 0.22) * symbolAlpha));
+      aura.addColorStop(0.3, rgba(C.indigo, (0.04 + eI * 0.08) * symbolAlpha));
+      aura.addColorStop(1,   'rgba(0,0,0,0)');
+      ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+
+      // Hard bright core dot scaling up
+      const coreR = 3 + eI * 14 + pulse * 3 * eI;
+      ctx.beginPath(); ctx.arc(cx, symCY, coreR, 0, Math.PI * 2);
+      const coreGrd = ctx.createRadialGradient(cx, symCY, 0, cx, symCY, coreR);
+      coreGrd.addColorStop(0, rgba(C.mist, (0.9 + pulse * 0.1) * symbolAlpha));
+      coreGrd.addColorStop(0.5, rgba(C.cyan, 0.7 * symbolAlpha));
+      coreGrd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = coreGrd;
+      ctx.shadowColor = rgba(C.cyan, 1); ctx.shadowBlur = 20 + eI * 40;
+      ctx.fill(); ctx.shadowBlur = 0;
+
+      // Contracting energy rings drawing eye inward
+      if(eI > 0.3) {
+        for(let ri = 0; ri < 3; ri++) {
+          const ringPhase = ((t * 0.8 + ri / 3) % 1);
+          const ringR2 = (1 - ringPhase) * auraR * (0.5 + ri * 0.2);
+          const ringA = (1 - ringPhase) * 0.4 * (eI - 0.3) / 0.7 * symbolAlpha;
+          if(ringR2 < 2 || ringA < 0.01) continue;
+          ctx.beginPath(); ctx.arc(cx, symCY, ringR2, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(C.cyan, ringA);
+          ctx.lineWidth = 0.8; ctx.stroke();
+        }
+      }
+    }
+
+    // ── Entry targeting reticle (appears late in approach) ──
+    const retP=Math.min(1,Math.max(0,(approachP-.5)/.5));
+    if(retP>0.01){
+      const rA=retP*extAlpha*.65;
+      ctx.save();ctx.globalAlpha=rA;
+
+      // Distance readout
+      ctx.font=`${7+retP*1.5}px 'Space Grotesk',monospace`;
+      ctx.fillStyle=rgba(C.cyan,.6);
+      ctx.textAlign='center';
+      ctx.fillText(`∞ GATEWAY — DEPTH ${(approachP*100).toFixed(0)}%`, cx, symCY - symScale*.28 - 22);
+
+      // Four-corner holographic brackets
+      const tick=12+retP*16, gap=8+retP*12;
+      ctx.strokeStyle=rgba(C.cyan,.5+retP*.3);ctx.lineWidth=.8;
+      [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sy])=>{
+        const bx=cx+sx*gap, by=symCY+sy*gap*.6;
+        ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+sx*tick,by);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+sy*tick*.7);ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+  }
+
+  // ── CORE DIVE — portal iris opens as we enter the node ──
+  // enterP 0.6→1.0: the cyan core at the crossing begins to expand
+  // insideP 0.0→0.25: the iris dilates outward filling screen, revealing interior
+  const diveP = Math.min(1, Math.max(0, (enterP - 0.55) / 0.45)); // 0→1 as enter deepens
+  const easeD = diveP * diveP * (3 - 2 * diveP);
+
+  if(diveP > 0.01 || insideP > 0) {
+    // Portal core — radial glow that expands from the crossing node toward full screen
+    // At diveP=0: tiny cyan pinpoint at center
+    // At diveP=1 + insideP starting: fills entire screen
+    const portalR = easeD * Math.min(cx, cy) * 0.38 + insideP * Math.max(W, H) * 1.4;
+    const portalA = Math.min(1, diveP * 2.5) * Math.max(0, 1 - insideP * 3.5);
+
+    if(portalA > 0.005) {
+      // Outer atmospheric bloom
+      const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, portalR * 2.8);
+      bloom.addColorStop(0, rgba(C.cyan, 0.06 * portalA));
+      bloom.addColorStop(0.4, rgba(C.indigo, 0.04 * portalA));
+      bloom.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bloom; ctx.fillRect(0, 0, W, H);
+
+      // Core radial iris
+      const iris = ctx.createRadialGradient(cx, cy, 0, cx, cy, portalR);
+      iris.addColorStop(0,   rgba(C.mist,  0.92 * portalA));
+      iris.addColorStop(0.12, rgba(C.cyan, 0.80 * portalA));
+      iris.addColorStop(0.35, rgba(C.cyan, 0.30 * portalA));
+      iris.addColorStop(0.65, rgba(C.indigo, 0.08 * portalA));
+      iris.addColorStop(1,   'rgba(0,0,0,0)');
+      ctx.fillStyle = iris; ctx.fillRect(0, 0, W, H);
+
+      // Hard bright ring at iris edge — the "membrane" of the portal
+      const ringR = portalR * 0.88;
+      const ringW = Math.max(1, portalR * 0.06);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(C.mist, 0.55 * portalA);
+      ctx.lineWidth = ringW;
+      ctx.shadowColor = rgba(C.cyan, 1); ctx.shadowBlur = ringW * 3;
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      // Inner ring
+      ctx.beginPath(); ctx.arc(cx, cy, ringR * 0.62, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(C.cyan, 0.25 * portalA);
+      ctx.lineWidth = ringW * 0.4; ctx.stroke();
+      ctx.restore();
+    }
+
+    // Screen-fill wipe — as insideP rises the portal covers everything
+    // This is the "iris opens to reveal interior" moment
+    const wipeR = insideP * Math.max(W, H) * 1.65;
+    if(insideP > 0.01 && wipeR > 0) {
+      // Dark fill outside the portal circle (clip everything outside)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(cx, cy, wipeR, 0, Math.PI * 2, true); // counter-clockwise = hole
+      ctx.fillStyle = `rgba(5,8,18,${Math.min(1, insideP * 8)})`; // snaps dark fast
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ── INSIDE HOLOGRAPHIC TUNNEL ──
+  if(insideP > 0.04) {
+    // Fade in after the portal iris is mostly open
+    const ia = Math.min(1, (insideP - 0.04) / 0.22);
+    const scaleInside = Math.min(cx, cy) * 0.52;
+    const flightT = (insideP * Math.PI * 5) % (Math.PI * 2);
+    drawHoloInside(flightT, scaleInside, ia, t);
+  }
+
+  // ── HUD — minimal holographic telemetry ──
+  ctx.strokeStyle=rgba(C.cyan,.12);ctx.lineWidth=.8;
+  [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([x,y,sx,sy])=>{
+    ctx.beginPath();ctx.moveTo(x+sx*18,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*18);ctx.stroke();
+  });
+  ctx.font='7px Space Grotesk,monospace';
+  ctx.fillStyle=rgba(C.cyan,.18);ctx.textAlign='left';
+  ctx.fillText(`∞ DEPTH: ${(progress*100).toFixed(1)}%`,32,H-26);
+  ctx.textAlign='right';ctx.fillText('VERVEARRAY — A SIGNAL INTO THE VOID',W-32,H-26);
+}
+
+// ─── CONTENT UPDATE (unchanged) ──────────────────────────────
+function updateContent(progress){
+  const sp=1/SECTIONS;
+  const activeIdx=getSectionIndex(smoothY);
+  const activeLocal=getSectionLocal(smoothY,activeIdx);
+  const activeReveal=getRevealProgress(activeLocal,SECTION_CONFIG[activeIdx]);
+
+  // At progress=0, suppress HTML s0 — canvas hero heading shows instead
+  const canvasHeroActive = smoothY / (TOTAL - SVIRT) < 0.18;
+
+  document.querySelectorAll('.cs').forEach((sec,i)=>{
+    const local=getSectionLocal(smoothY,i);
+    const revealProgress=getRevealProgress(local,SECTION_CONFIG[i]);
+    applyScrollDrivenReveal(sec,revealProgress);
+    const center=i*sp,dist=Math.abs(progress-center),range=sp*.46;
+    let op=Math.max(0,1-dist/range);
+    op=Math.pow(op,.65);
+    // Suppress s0 HTML while canvas hero heading is showing
+    if(i === 0 && canvasHeroActive) op = 0;
+    sec.style.opacity=op;
+    sec.classList.toggle('on',op>0.05);
+    let ty=(progress-center)*H*.07;
+    if(i===activeIdx&&revealProgress>0&&revealProgress<1){
+      const breathe=Math.sin(animT*1.1)*(1-revealProgress*.45)*5;
+      const sway=Math.cos(animT*.85)*2.2;
+      ty+=breathe;
+      sec.style.transform=`translateY(${ty}px) translateX(${sway}px)`;
+    }else{
+      sec.style.transform=`translateY(${ty}px)`;
+    }
+  });
+
+  document.querySelectorAll('.sdot').forEach((d,i)=>{
+    d.classList.toggle('on',i===activeIdx);
+    d.classList.toggle('hold',i===activeIdx&&activeReveal>0&&activeReveal<1);
+  });
+
+  const entered=progress>0.48;
+  document.getElementById('nav').classList.toggle('show',entered);
+  document.getElementById('side-dots').classList.toggle('show',entered);
+  document.getElementById('ticker').classList.toggle('show',entered);
+  document.getElementById('shint').style.opacity=smoothY<100?'1':'0';
+}
+
+// ─── CURSOR ───────────────────────────────────────────────────
+let mxc=200,myc=200,rxc=200,ryc=200;
+const curEl=document.getElementById('cur'),curREl=document.getElementById('cur-r');
+document.addEventListener('mousemove',e=>{mxc=e.clientX;myc=e.clientY;curEl.style.left=mxc+'px';curEl.style.top=myc+'px';});
+(function fc(){rxc+=(mxc-rxc)*.1;ryc+=(myc-ryc)*.1;curREl.style.left=rxc+'px';curREl.style.top=ryc+'px';requestAnimationFrame(fc);})();
+document.querySelectorAll('a,button,.ncard,.step,.sdot,.sbtn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{curEl.style.width='14px';curEl.style.height='14px';curREl.style.width='44px';curREl.style.height='44px';curREl.style.borderColor='rgba(79,195,212,.75)';});
+  el.addEventListener('mouseleave',()=>{curEl.style.width='6px';curEl.style.height='6px';curREl.style.width='28px';curREl.style.height='28px';curREl.style.borderColor='rgba(79,195,212,.35)';});
+});
+
+// ─── MAIN LOOP ────────────────────────────────────────────────
+let lastT=performance.now();
+(function loop(now){
+  const dt=Math.min((now-lastT)/1000,.05);lastT=now;animT+=dt;
+  scrollY+=wheelQ*0.32;wheelQ*=.74;
+  if(Math.abs(wheelQ)<.1)wheelQ=0;
+  scrollY=Math.max(0,Math.min((SECTIONS-1)*SVIRT,scrollY));
+  smoothY+=(scrollY-smoothY)*0.14;
+  const progress=smoothY/(TOTAL-SVIRT);
+  updateContent(progress);drawFrame(progress,animT);
+  requestAnimationFrame(loop);
+})(performance.now());
+</script>
+</body>
+</html>
