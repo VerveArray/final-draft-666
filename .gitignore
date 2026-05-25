@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+test-results/
+screenshots/
+*-check.png
+ripple-*.png
+hero-graphify-check.png

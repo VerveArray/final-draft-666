@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VA — Cinematic Wireframe</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; background: #1a2420; }
+    body {
+      min-height: 100%;
+      background: radial-gradient(ellipse 100% 85% at 50% 42%, #222824 0%, #1a2420 70%, #161412 100%);
+      overflow-x: hidden;
+    }
+    #va-logo-section {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+    #va-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #va-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.11;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+    .va-sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <section id="va-logo-section" aria-label="VA cinematic wireframe">
+    <canvas id="va-canvas" aria-hidden="true"></canvas>
+    <div id="va-grain" aria-hidden="true"></div>
+    <p class="va-sr-only">Animated gold wireframe VA monogram on deep teal background</p>
+  </section>
+
+  <script>
+(function () {
+  'use strict';
+
+  const COL = {
+    bg0: [26, 36, 32],
+    bg1: [34, 30, 26],
+    gold: [245, 200, 66],
+    amber: [232, 168, 32],
+    light: [255, 224, 128],
+  };
+
+  const section = document.getElementById('va-logo-section');
+  const canvas = document.getElementById('va-canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  let W = 0, H = 0, cx = 0, cy = 0, baseScale = 1, dpr = 1;
+  let time = 0, lastTs = 0;
+  let inView = false;
+  let intensity = 0.2;
+  let entrance = 0;
+  let lineReveal = 0;
+  let hasEntered = false;
+
+  const INTENSITY_RAMP = 1.35;
+  const ENTRANCE_DUR = 1.6;
+  const LINE_REVEAL_DUR = 1.1;
+  const DEPTH = 0.14;
+  const VA_PERSP = 0.34;
+  const TRAIL_LEN = 14;
+  const VA_WIDTH = 2.04;
+
+  /* Fused italic VA — shared pillar; A has double crossbar + interior grid */
+  const V_F = [
+    [-1.04, -0.86, 0], [-0.66, 0.92, 0], [-0.16, 0.72, 0], [0.05, 0.89, 0], [0.08, -0.86, 0],
+    [-0.86, 0.04, 0], [-0.4, 0.83, 0], [-0.05, 0.8, 0], [0.06, 0.02, 0], [-0.48, 0.06, 0],
+  ];
+  const V_B = V_F.map(([x, y]) => [x, y, -DEPTH]);
+  const V_OUTLINE = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+  const V_INTERNAL = [
+    [0, 2], [1, 3], [2, 4], [0, 4], [2, 3],
+    [5, 6], [6, 7], [7, 8], [8, 9], [9, 5],
+    [0, 5], [1, 6], [2, 7], [3, 8], [4, 9],
+    [5, 9], [7, 9], [9, 2],
+  ];
+
+  const A_F = [
+    [0.05, 0.89, 0], [0.5, 0.94, 0], [0.98, 0.92, 0], [1.02, -0.84, 0], [0.08, -0.86, 0],
+    [0.24, 0.52, 0], [0.82, 0.5, 0], [0.2, -0.08, 0], [0.94, -0.1, 0],
+    [0.28, 0.9, 0], [0.74, 0.91, 0], [0.53, 0.51, 0], [0.52, 0.2, 0], [0.57, -0.09, 0], [0.56, 0.36, 0],
+  ];
+  const A_B = A_F.map(([x, y]) => [x, y, -DEPTH]);
+  const A_OUTLINE = [
+    [0, 1], [1, 2], [2, 3], [3, 4], [4, 0],
+    [5, 6], [7, 8],
+    [0, 5], [5, 7], [7, 4],
+    [6, 2], [6, 8], [8, 3],
+  ];
+  const A_INTERNAL = [
+    [0, 1], [1, 2], [2, 3], [3, 4],
+    [0, 5], [5, 6], [6, 2], [5, 1], [6, 1],
+    [5, 7], [7, 8], [8, 6], [7, 4], [8, 3],
+    [0, 7], [1, 9], [2, 10], [9, 10], [9, 11], [11, 12], [12, 14], [14, 13], [13, 7],
+    [5, 11], [6, 11], [7, 12], [8, 13], [11, 14], [12, 13],
+    [1, 12], [2, 12], [0, 9], [4, 7],
+  ];
+  const VA_BRIDGE = [
+    [['v', 'f', 3], ['a', 'f', 0]],
+    [['v', 'b', 3], ['a', 'b', 0]],
+    [['v', 'f', 4], ['a', 'f', 4]],
+    [['v', 'b', 4], ['a', 'b', 4]],
+  ];
+
+  const VERT_COUNT = V_F.length + A_F.length;
+  const EDGES = [];
+
+  function vtxRef(ref) {
+    const tag = ref[0];
+    const layer = ref[1];
+    const i = ref[2];
+    const F = tag === 'v' ? V_F : A_F;
+    const B = tag === 'v' ? V_B : A_B;
+    return layer === 'f' ? F[i] : B[i];
+  }
+
+  (function buildEdges() {
+    const pushEdge = (a, b) => {
+      const p0 = vtxRef(a);
+      const p1 = vtxRef(b);
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+      EDGES.push({ a: a, b: b, order: EDGES.length, len: len || 0.1 });
+    };
+    function addLetter(tag, vf, outline, internal) {
+      outline.forEach(([a, b]) => {
+        pushEdge([tag, 'f', a], [tag, 'f', b]);
+        pushEdge([tag, 'b', a], [tag, 'b', b]);
+      });
+      internal.forEach(([a, b]) => pushEdge([tag, 'f', a], [tag, 'f', b]));
+      for (let i = 0; i < vf.length; i++) pushEdge([tag, 'f', i], [tag, 'b', i]);
+    }
+    addLetter('v', V_F, V_OUTLINE, V_INTERNAL);
+    addLetter('a', A_F, A_OUTLINE, A_INTERNAL);
+    VA_BRIDGE.forEach(([a, b]) => pushEdge(a, b));
+  })();
+
+  const SCATTER = Array.from({ length: VERT_COUNT }, () => {
+    const a = Math.random() * Math.PI * 2;
+    const r = 1.4 + Math.random() * 1.6;
+    return [Math.cos(a) * r, Math.sin(a) * r * 0.75, (Math.random() - 0.5) * 0.4];
+  });
+
+  const sparks = Array.from({ length: VERT_COUNT }, () => ({
+    cooldown: 0.2 + Math.random() * 1.8,
+    power: 0,
+    flicker: Math.random() * Math.PI * 2,
+  }));
+
+  const SPARK_PTS = [...V_F, ...A_F];
+
+  const energyArcs = [];
+  let arcTimer = 0;
+
+  const dust = Array.from({ length: 48 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00018,
+    vy: (Math.random() - 0.5) * 0.00012,
+    size: 0.4 + Math.random() * 0.9,
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  const particles = [];
+  const PARTICLE_CFG = Array.from({ length: 12 }, (_, i) => ({
+    speed: 0.007 + Math.random() * 0.008,
+    orbitA: 0.22 + Math.random() * 0.14,
+    orbitB: 0.08 + Math.random() * 0.05,
+    tilt: (Math.random() - 0.5) * 0.8,
+    size: 1.2 + Math.random() * 1.2,
+    tier: 'inner',
+    path: 'ellipse',
+    z: (Math.random() - 0.5) * 0.3,
+  }));
+
+  PARTICLE_CFG.forEach((c, i) => {
+    particles.push({
+      angle: (i / PARTICLE_CFG.length) * Math.PI * 2,
+      speed: c.speed,
+      orbitA: c.orbitA,
+      orbitB: c.orbitB,
+      tilt: c.tilt,
+      path: c.path,
+      size: c.size,
+      tier: c.tier,
+      z: c.z,
+      phase: Math.random() * Math.PI * 2,
+      trail: [],
+      color: i % 3 === 0 ? COL.light : i % 3 === 1 ? COL.gold : COL.amber,
+    });
+  });
+
+  const rig = { breath: 1, rotY: 0, rotX: 0, driftX: 0, driftY: 0 };
+
+  function rgba(rgb, a) {
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function vertIndex(ref) {
+    const tag = ref[0];
+    const i = ref[2];
+    return tag === 'v' ? i : V_F.length + i;
+  }
+
+  function refFromFlat(idx, layer) {
+    if (idx < V_F.length) return ['v', layer, idx];
+    return ['a', layer, idx - V_F.length];
+  }
+
+  function lerpVtxRef(ref, t) {
+    const target = vtxRef(ref);
+    const idx = vertIndex(ref);
+    if (t >= 1) return target;
+    const s = SCATTER[idx];
+    const u = 1 - t;
+    return [
+      target[0] + (s[0] - target[0]) * u,
+      target[1] + (s[1] - target[1]) * u,
+      target[2] + (s[2] - target[2]) * u,
+    ];
+  }
+
+  function updateRig() {
+    const bp = time * (Math.PI * 2 / 4);
+    rig.breath = 1 + Math.sin(bp) * 0.03;
+    rig.rotY = Math.sin(time * 0.31) * 0.088 + Math.sin(time * 0.09) * 0.016;
+    rig.rotX = Math.sin(time * 0.24 + 0.7) * 0.034;
+    rig.driftX = Math.sin(time * 0.18) * baseScale * 0.008 * intensity;
+    rig.driftY = Math.cos(time * 0.21) * baseScale * 0.006 * intensity;
+  }
+
+  function project(x, y, z) {
+    const cosY = Math.cos(rig.rotY);
+    const sinY = Math.sin(rig.rotY);
+    const cosX = Math.cos(rig.rotX);
+    const sinX = Math.sin(rig.rotX);
+
+    let xr = x * cosY - z * sinY;
+    let zr = x * sinY + z * cosY;
+    const yr = y * cosX - zr * sinX;
+    zr = y * sinX + zr * cosX;
+
+    const persp = 1 / (1 + zr * VA_PERSP);
+    const s = baseScale * rig.breath * persp;
+    const px = cx + rig.driftX + xr * s;
+    const py = cy + rig.driftY + yr * s * 0.91;
+
+    return { x: px, y: py, depth: zr, scale: s, persp: persp };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = section.clientWidth;
+    H = section.clientHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = W * 0.5;
+    cy = H * 0.5;
+    baseScale = Math.min(W, H) * (0.7 / VA_WIDTH);
+  }
+
+  function drawBackground() {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.72);
+    g.addColorStop(0, '#222824');
+    g.addColorStop(0.55, '#1a2420');
+    g.addColorStop(1, '#161412');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawLayeredGlow(glowStrength) {
+    const pulse = 0.55 + Math.sin(time * 0.52) * 0.1;
+    const ox = cx + rig.driftX;
+    const oy = cy + rig.driftY;
+    const layers = [
+      { r: 1.25, a: 0.07, col: COL.amber },
+      { r: 0.82, a: 0.09, col: COL.gold },
+      { r: 0.48, a: 0.11, col: COL.light },
+    ];
+    for (let i = 0; i < layers.length; i++) {
+      const L = layers[i];
+      const rad = baseScale * L.r * (1 + (rig.breath - 1) * 2);
+      const a = glowStrength * L.a * pulse * (0.5 + intensity * 0.5);
+      const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+      g.addColorStop(0, rgba(L.col, a));
+      g.addColorStop(0.5, rgba(L.col, a * 0.32));
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      const pad = rad * 1.12;
+      ctx.fillStyle = g;
+      ctx.fillRect(ox - pad, oy - pad, pad * 2, pad * 2);
+    }
+  }
+
+  function particlePosition(p) {
+    const a = p.angle;
+    const sc = baseScale * rig.breath;
+    let mx = 0;
+    let my = 0;
+
+    if (p.path === 'through') {
+      const ox = Math.cos(a) * p.orbitA * sc * 0.85;
+      const oy = Math.sin(a) * p.orbitB * sc * 0.7;
+      mx = ox * 0.92;
+      my = oy * 0.92;
+    } else if (p.path === 'wrap') {
+      const ox = Math.cos(a) * p.orbitA * sc;
+      const oy = Math.sin(a) * p.orbitB * sc;
+      const wrap = 0.82 + Math.sin(a * 2 + p.phase) * 0.08;
+      mx = ox * wrap;
+      my = oy * wrap;
+    } else {
+      const ox = Math.cos(a) * p.orbitA * sc;
+      const oy = Math.sin(a) * p.orbitB * sc;
+      mx = Math.cos(p.tilt) * ox - Math.sin(p.tilt) * oy * 0.34;
+      my = Math.sin(p.tilt) * ox * 0.34 + Math.cos(p.tilt) * oy;
+    }
+
+    const P = project(mx / sc, my / sc, p.z);
+    const pulse = Math.sin(a * 2.3 + p.phase + time * 0.6) * 0.5 + 0.5;
+    const depthBoost = 0.85 + P.persp * 0.2;
+    const opacity = (0.28 + pulse * 0.82) * depthBoost * (0.35 + intensity * 0.78);
+    const sizeMul = 0.75 + P.persp * 0.35 + pulse * 0.15;
+
+    return {
+      x: P.x,
+      y: P.y,
+      opacity: opacity,
+      size: p.size * sizeMul,
+      blur: 4 + (1 - P.persp) * 8 + pulse * 4,
+      depth: P.depth,
+    };
+  }
+
+  function drawDust() {
+    const a = (0.06 + intensity * 0.14) * (0.35 + intensity * 0.65);
+    for (let i = 0; i < dust.length; i++) {
+      const d = dust[i];
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.x < 0 || d.x > 1) d.vx *= -1;
+      if (d.y < 0 || d.y > 1) d.vy *= -1;
+      const flick = Math.sin(time * 1.1 + d.phase) * 0.5 + 0.5;
+      const px = d.x * W + Math.sin(time * 0.3 + d.phase) * 6;
+      const py = d.y * H + Math.cos(time * 0.25 + d.phase) * 4;
+      ctx.beginPath();
+      ctx.arc(px, py, d.size * (0.6 + flick * 0.5), 0, Math.PI * 2);
+      ctx.fillStyle = rgba(COL.light, a * flick * 0.35);
+      ctx.fill();
+    }
+  }
+
+  function drawScanDrift() {
+    const a = (0.02 + intensity * 0.04) * 0.5;
+    const offset = (time * 28) % (H + 40);
+    for (let y = -20; y < H + 20; y += 5) {
+      const yy = y + offset - H;
+      const g = ctx.createLinearGradient(0, yy, 0, yy + 2);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      g.addColorStop(0.5, rgba(COL.gold, a));
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, yy, W, 2);
+    }
+  }
+
+  function drawParticles(speedMul) {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.angle += p.speed * speedMul;
+      const pos = particlePosition(p);
+      const vis = pos.opacity * speedMul;
+      p.trail.push({ x: pos.x, y: pos.y, o: vis });
+      if (p.trail.length > TRAIL_LEN) p.trail.shift();
+
+      for (let j = 0; j < p.trail.length; j++) {
+        const tr = p.trail[j];
+        const frac = (j + 1) / p.trail.length;
+        const ta = tr.o * frac * 0.4;
+        if (ta < 0.01) continue;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, p.size * frac * 0.7, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(p.color, ta);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(p.color, vis);
+      ctx.shadowColor = rgba(COL.amber, 0.5);
+      ctx.shadowBlur = 4 + vis * 4;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function drawEnergyArcs(assembleT) {
+    arcTimer -= 0.016;
+    if (arcTimer <= 0 && intensity > 0.45 && assembleT > 0.85) {
+      arcTimer = 0.4 + Math.random() * 1.2;
+      const i0 = (Math.random() * VERT_COUNT) | 0;
+      let i1 = (Math.random() * VERT_COUNT) | 0;
+      if (i1 === i0) i1 = (i1 + 3) % VERT_COUNT;
+      const layer = Math.random() > 0.5 ? 'f' : 'b';
+      energyArcs.push({
+        ref0: refFromFlat(i0, layer),
+        ref1: refFromFlat(i1, layer),
+        life: 1,
+      });
+    }
+
+    for (let k = energyArcs.length - 1; k >= 0; k--) {
+      const arc = energyArcs[k];
+      arc.life -= 0.022;
+      if (arc.life <= 0) {
+        energyArcs.splice(k, 1);
+        continue;
+      }
+      const p0 = lerpVtxRef(arc.ref0, assembleT);
+      const p1 = lerpVtxRef(arc.ref1, assembleT);
+      const P0 = project(p0[0], p0[1], p0[2]);
+      const P1 = project(p1[0], p1[1], p1[2]);
+      const la = arc.life * intensity * 0.35;
+      const mx = (P0.x + P1.x) / 2;
+      const my = (P0.y + P1.y) / 2 - Math.abs(P1.x - P0.x) * 0.15;
+      ctx.beginPath();
+      ctx.moveTo(P0.x, P0.y);
+      ctx.quadraticCurveTo(mx, my, P1.x, P1.y);
+      ctx.strokeStyle = rgba(COL.light, la);
+      ctx.lineWidth = 1.2 + arc.life * 2;
+      ctx.shadowColor = rgba(COL.gold, 0.85);
+      ctx.shadowBlur = 8 * arc.life;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function drawWireframe(shimmerAmt, assembleT, linesT) {
+    const totalEdges = EDGES.length;
+    const energy = 0.35 + intensity * 0.65;
+
+    for (let ei = 0; ei < totalEdges; ei++) {
+      const e = EDGES[ei];
+      const edgeProg = clamp((linesT * totalEdges - e.order) / 6, 0, 1);
+      if (edgeProg <= 0) continue;
+
+      const p0 = lerpVtxRef(e.a, assembleT);
+      const p1 = lerpVtxRef(e.b, assembleT);
+      const P0 = project(p0[0], p0[1], p0[2]);
+      const P1 = project(p1[0], p1[1], p1[2]);
+
+      const travel = (time * 0.5 + ei * 0.07) % 1;
+      const ripple = Math.sin(time * 1.5 - ei * 0.1 + P0.depth * 1.5) * 0.5 + 0.5;
+      const flick = Math.sin(time * 3 + ei * 0.35) * 0.5 + 0.5;
+      const base = 0.38 + ripple * 0.32 * shimmerAmt + flick * 0.1 * energy;
+      const a = base * assembleT * edgeProg * energy;
+      const depth = 0.7 + (1 - (P0.depth + P1.depth) * 0.5) * 0.3;
+      const hue = ei % 3 === 0 ? COL.light : ei % 3 === 1 ? COL.gold : COL.amber;
+      const g = ctx.createLinearGradient(P0.x, P0.y, P1.x, P1.y);
+      const t0 = Math.max(0, travel - 0.1);
+      const t1 = travel;
+      const t2 = Math.min(1, travel + 0.1);
+      g.addColorStop(0, rgba(hue, a * depth * 0.5));
+      g.addColorStop(t0, rgba(hue, a * depth * 0.65));
+      g.addColorStop(t1, rgba(COL.light, Math.min(1, a * depth * 1.25)));
+      g.addColorStop(t2, rgba(hue, a * depth * 0.65));
+      g.addColorStop(1, rgba(hue, a * depth * 0.55));
+      ctx.beginPath();
+      ctx.moveTo(P0.x, P0.y);
+      ctx.lineTo(P1.x, P1.y);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 0.85 + ripple * 0.5;
+      ctx.shadowColor = rgba(COL.amber, 0.55);
+      ctx.shadowBlur = 2 + ripple * 8 * energy;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    for (let vi = 0; vi < VERT_COUNT; vi++) {
+      sparks[vi].cooldown -= 0.016;
+      sparks[vi].flicker += 0.06;
+      if (sparks[vi].cooldown <= 0) {
+        sparks[vi].cooldown = 0.4 + Math.random() * 2.2;
+        sparks[vi].power = 0.5 + Math.random() * 0.45;
+      }
+      sparks[vi].power *= 0.93;
+
+      const p = lerpVtxRef(refFromFlat(vi, 'f'), assembleT);
+      const P = project(p[0], p[1], p[2]);
+      const sp = sparks[vi].power * shimmerAmt * assembleT;
+      const flick = Math.sin(sparks[vi].flicker) * 0.5 + 0.5;
+      if (sp * flick < 0.05) continue;
+
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, 2 + sp * 5 * flick, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(COL.light, sp * flick * 0.85);
+      ctx.shadowColor = rgba(COL.gold, 0.6);
+      ctx.shadowBlur = 6 + sp * 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function tick(dt) {
+    time += dt;
+    updateRig();
+
+    const target = inView ? 1 : 0.18;
+    const rate = inView ? 1 / INTENSITY_RAMP : 2.5;
+    intensity += (target - intensity) * Math.min(1, dt * rate * 2.2);
+
+    if (inView && !hasEntered) {
+      hasEntered = true;
+      entrance = 0;
+      lineReveal = 0;
+    }
+    if (hasEntered) {
+      entrance = Math.min(1, entrance + dt / ENTRANCE_DUR);
+      lineReveal = Math.min(1, lineReveal + dt / LINE_REVEAL_DUR);
+    }
+
+    const assembleT = easeOutCubic(entrance);
+    const linesT = easeInOutCubic(lineReveal);
+    const speedMul = 0.22 + intensity * 0.58;
+    const shimmerAmt = 0.3 + intensity * 0.7;
+    const glowStrength = 0.5 + intensity * 0.55;
+
+    drawBackground();
+    drawLayeredGlow(glowStrength);
+    drawDust();
+    drawParticles(speedMul);
+    drawWireframe(shimmerAmt, assembleT, linesT);
+    drawEnergyArcs(assembleT);
+    drawScanDrift();
+  }
+
+  function frame(ts) {
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    tick(dt);
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.3;
+      });
+    },
+    { threshold: [0, 0.15, 0.3, 0.5, 0.75, 1] }
+  ).observe(section);
+
+  lastTs = performance.now();
+  requestAnimationFrame(frame);
+})();
+  </script>
+</body>
+</html>
