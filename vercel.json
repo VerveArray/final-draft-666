@@ -2,6 +2,9 @@
   "rewrites": [
     { "source": "/", "destination": "/vervearray.html" },
     { "source": "/upload", "destination": "/vervearray-upload.html" },
+    { "source": "/about", "destination": "/vervearray.html" },
+    { "source": "/services", "destination": "/vervearray.html" },
+    { "source": "/contact", "destination": "/vervearray.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" }
   ]

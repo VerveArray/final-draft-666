@@ -128,6 +128,10 @@ body.fluid-active .site-footer{color:#9aa898;}
 body.fluid-active .footer-links a{color:#9aa898;}
 body.fluid-active .cfield label{color:rgba(143,168,150,.75);}
 body.fluid-active .cfield input,body.fluid-active .cfield textarea{color:#c4b8a0;}
+body.fluid-active .service-card h3,body.fluid-active .about-r .ncard h3{color:#c4b8a0;}
+body.fluid-active .service-card p,body.fluid-active .about-r .ncard p{color:#8a9488;}
+body.fluid-active .order-summary strong{color:#6a9a78;}
+body.fluid-active .order-summary .order-label{color:#8fa898;}
 body.fluid-active .sh,body.fluid-active .stmt-h,body.fluid-active .ncard h3{
   text-shadow:0 1px 14px rgba(8,18,14,.92),0 0 3px rgba(8,18,14,.85);
 }
@@ -234,7 +238,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content
   #site-footer.on-contact .footer-social a{font-size:.54rem;padding:.16rem .32rem;}
   #site-footer.on-contact .footer-bottom{margin:.18rem auto 0;padding-top:.22rem;}
   #site-footer.on-contact .footer-copy{font-size:.54rem;}
-  body.on-contact #s3 .s4g{
+  body.on-contact #s5 .s4g{
     max-height:calc(100vh - var(--nav-offset) - clamp(15vh,20vh,25vh));
   }
 }
@@ -257,6 +261,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content
 
 /* Node cards */
 .ncard{padding:1.1rem 0 1.1rem 1rem;border-left:1px solid rgba(74,124,89,.2);border-bottom:1px solid rgba(45,74,50,.35);position:relative;transition:padding-left .35s;}
+button.ncard{appearance:none;-webkit-appearance:none;}
 .ncard::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:1px;background:var(--amber-resin);transform:scaleY(0);transform-origin:bottom;transition:transform .38s;}
 .ncard:hover::before{transform:scaleY(1);}
 .ncard:hover{padding-left:1.5rem;}
@@ -266,10 +271,38 @@ nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content
 
 /* Section 0 — scroll anchor only; intro logo is canvas-only */
 #s0{display:none!important;}
-#s3.on .s4l{opacity:1;}
+#s5.on .s4l{opacity:1;}
 
 /* Section 2 — Mission (clear fixed nav) */
 #s2{flex-direction:column;text-align:center;padding:var(--nav-offset) 8vw 5rem;position:relative;align-items:center;justify-content:center;box-sizing:border-box;}
+
+/* Section 3 — About */
+#s3{padding:var(--nav-offset) 7vw 4rem;box-sizing:border-box;align-items:flex-start;}
+.about-grid{width:100%;display:grid;grid-template-columns:1fr 1.05fr;gap:0;align-items:center;min-height:calc(100vh - var(--nav-offset));}
+.about-l{padding-right:4vw;}
+.about-r{padding-left:4vw;border-left:1px solid rgba(74,124,89,.28);display:flex;flex-direction:column;}
+.about-r .ncard h3{font-size:clamp(1.25rem,2vw,1.45rem);}
+.about-r .ncard p{font-size:.92rem;}
+
+/* Section 4 — Services */
+#s4{padding:var(--nav-offset) 7vw 4rem;box-sizing:border-box;}
+.services-wrap{width:100%;min-height:calc(100vh - var(--nav-offset));display:flex;flex-direction:column;justify-content:center;}
+.services-intro{max-width:28rem;margin-bottom:2.5rem;}
+.services-split{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;}
+.service-card{
+  background:transparent;border:none;text-align:left;cursor:pointer;color:inherit;font:inherit;
+  width:100%;display:flex;flex-direction:column;min-height:0;
+}
+.service-card-r{padding-left:4vw;border-left:1px solid rgba(74,124,89,.28);}
+.service-card h3{font-size:clamp(1.45rem,2.5vw,1.85rem);margin-bottom:.45rem;}
+.service-card p{font-size:.92rem;flex:1;margin-bottom:1.1rem;}
+.service-card .pick{
+  font-family:'Source Serif 4',Georgia,serif;font-size:.85rem;letter-spacing:.03em;
+  color:var(--new-growth);display:flex;align-items:center;gap:.4rem;margin-top:auto;
+}
+.service-card .pick::after{content:'→';transition:transform .25s;}
+.service-card:hover .pick::after,.service-card:focus-visible .pick::after{transform:translateX(4px);}
+.service-card:focus-visible{outline:2px solid var(--amber-resin);outline-offset:4px;}
 .ghost-bg{position:absolute;top:58%;left:50%;transform:translate(-50%,-52%);font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(9rem,25vw,23rem);-webkit-text-stroke:1px rgba(74,124,89,.12);color:transparent;white-space:nowrap;pointer-events:none;animation:gb 6s ease-in-out infinite;z-index:0;}
 @keyframes gb{0%,100%{opacity:.3;}50%{opacity:.7;}}
 .s2-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
@@ -289,19 +322,48 @@ nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content
 .step::after{content:'';position:absolute;right:0;top:25%;bottom:25%;width:1px;background:linear-gradient(to bottom,transparent,rgba(74,124,89,.25),transparent);}
 .step:last-child::after{display:none;}
 
-/* Section 4 */
-#s3{padding:0 7vw;box-sizing:border-box;}
-body.on-contact #s3{
+/* Section 5 — Contact */
+#s5{padding:0 7vw;box-sizing:border-box;}
+body.on-contact #s5{
   flex-direction:column;
   align-items:stretch;
   justify-content:flex-start;
   padding:var(--nav-offset) 7vw 0;
 }
-body.on-contact #s3 .s4g{
+body.on-contact #s5 .s4g{
   flex:1;
   min-height:0;
   max-height:calc(100vh - var(--nav-offset) - var(--footer-h, 17rem));
   align-items:center;
+}
+.order-summary{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .75rem;
+  margin-bottom:1.25rem;padding:0 0 1.1rem 1rem;
+  border-left:1px solid rgba(74,124,89,.2);
+  border-bottom:1px solid rgba(45,74,50,.35);
+  background:none;
+  position:relative;
+}
+.order-summary[hidden]{display:none!important;}
+.order-summary .order-label{
+  font-family:'Source Serif 4',Georgia,serif;
+  font-size:.78rem;letter-spacing:.03em;color:var(--morning-mist);opacity:.75;width:100%;margin-bottom:.1rem;
+}
+.order-summary strong{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.3rem,2.2vw,1.6rem);font-weight:600;color:var(--new-growth);
+}
+.order-change{
+  margin-left:auto;background:none;border:none;padding:0;
+  font-family:'Source Serif 4',Georgia,serif;font-size:.78rem;
+  letter-spacing:.03em;color:var(--amber-resin);cursor:pointer;text-decoration:underline;
+}
+.order-change:hover{color:var(--dry-grass);}
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;gap:2rem;}
+  .about-r{border-left:none;padding-left:0;border-top:1px solid rgba(74,124,89,.28);padding-top:2rem;}
+  .services-split{grid-template-columns:1fr;}
+  .service-card-r{border-left:none;padding-left:1rem;border-top:1px solid rgba(74,124,89,.28);padding-top:1.5rem;margin-top:.5rem;}
 }
 .contact-assist{
   font-family:'Source Serif 4',Georgia,serif;
@@ -358,7 +420,9 @@ body.on-contact #s3 .s4g{
   <ul class="nav-links">
     <li><a href="#" onclick="navTo(1);return false;">ORIGIN</a></li>
     <li><a href="#" onclick="navTo(2);return false;">MISSION</a></li>
-    <li><a href="#" onclick="navTo(3);return false;">CONTACT</a></li>
+    <li><a href="#" onclick="navTo(3);return false;">ABOUT</a></li>
+    <li><a href="#" onclick="navTo(4);return false;">SERVICES</a></li>
+    <li><a href="#" onclick="navTo(5);return false;">CONTACT</a></li>
   </ul>
 </nav>
 <p id="stepLabel" aria-live="polite"></p>
@@ -388,6 +452,44 @@ body.on-contact #s3 .s4g{
   </div>
 </div>
 <div class="cs" id="s3">
+  <div class="about-grid">
+    <div class="about-l">
+      <span class="snum"><span class="word">∞ ABOUT</span></span>
+      <h2 class="sh"><span class="word">A DIGITAL</span><br><span class="word">COMPANY</span><br><span class="word ho">BEYOND</span><br><span class="word">THE ORDINARY</span></h2>
+      <p class="sp"><span class="word">Verve Array is a design and technology studio based in Verona, Italy — converting complexity into clarity through websites, workflows, and systems that unlock real value.</span></p>
+      <p class="sp" style="margin-top:1rem;"><span class="word">We don't build products. We build futures.</span></p>
+    </div>
+    <div class="about-r">
+      <div class="ncard"><h3>Feel before you see</h3><p>Human contact first — empathy-driven design that converts ideas into success.</p></div>
+      <div class="ncard"><h3>Agnostic faith</h3><p>The right stack for every challenge — always adaptable, never dogmatic.</p></div>
+      <div class="ncard"><h3>Rhythm in chaos</h3><p>We find the signal in the noise and build structures that endure.</p></div>
+    </div>
+  </div>
+</div>
+<div class="cs" id="s4">
+  <div class="services-wrap">
+    <div class="services-intro">
+      <div class="slabel"><span class="word">What we build</span></div>
+      <h2 class="sh" style="font-size:clamp(2.2rem,4.5vw,3.4rem);"><span class="word">CHOOSE YOUR</span><br><span class="word ho">SERVICE</span></h2>
+      <p class="sp"><span class="word">Select Websites or Workflow — we'll take you to contact with your choice saved.</span></p>
+    </div>
+    <div class="services-split" role="group" aria-label="Service options">
+      <button type="button" class="ncard service-card" data-service="websites" onclick="selectService('websites')">
+        <div class="nk">01</div>
+        <h3>Websites</h3>
+        <p>Custom sites, landing pages, and digital experiences — designed and built to convert.</p>
+        <span class="pick">Select Websites</span>
+      </button>
+      <button type="button" class="ncard service-card service-card-r" data-service="workflow" onclick="selectService('workflow')">
+        <div class="nk">02</div>
+        <h3>Workflow</h3>
+        <p>Automations, integrations, and internal systems that remove friction and connect your tools.</p>
+        <span class="pick">Select Workflow</span>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="cs" id="s5">
   <div class="s4g">
     <div class="s4l">
       <div class="slabel"><span class="word">Connect</span></div>
@@ -398,7 +500,13 @@ body.on-contact #s3 .s4g{
       </div>
     </div>
     <div class="s4r">
+      <div id="order-summary" class="order-summary" hidden>
+        <span class="order-label">Your selection</span>
+        <strong id="order-service"></strong>
+        <button type="button" class="order-change" onclick="navTo(4);return false;">Change</button>
+      </div>
       <form class="cform" id="contact-form" novalidate>
+        <input type="hidden" id="cf-service" name="service" value="">
         <div class="crow">
           <div class="cfield"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" placeholder="Your name" required autocomplete="name"></div>
           <div class="cfield"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" placeholder="your@email.com" required autocomplete="email"></div>
@@ -423,7 +531,9 @@ body.on-contact #s3 .s4g{
       <ul class="footer-links">
         <li><a href="#" onclick="navTo(1);return false;">Origin</a></li>
         <li><a href="#" onclick="navTo(2);return false;">Mission</a></li>
-        <li><a href="#" onclick="navTo(3);return false;">Contact</a></li>
+        <li><a href="#" onclick="navTo(3);return false;">About</a></li>
+        <li><a href="#" onclick="navTo(4);return false;">Services</a></li>
+        <li><a href="#" onclick="navTo(5);return false;">Contact</a></li>
       </ul>
     </div>
     <div class="footer-col footer-contact">
@@ -453,19 +563,23 @@ body.on-contact #s3 .s4g{
 //    0 HERO      — VERVE ARRAY (canvas only)
 //    1 ORIGIN    — hero fully gone; Origin layout
 //    2 MISSION   — Mission copy
-//    3 CONTACT   — contact form; forward locked
+//    3 ABOUT     — About us
+//    4 SERVICES  — pick Websites or Workflow
+//    5 CONTACT   — contact form; forward locked
 //  Scroll ↑ on CONTACT: back through chapters only.
-//  Side dots (3): Origin · Mission · Contact
-const STOPS=4;
+const STOPS=6;
 const SNAP_DUR=1.2;
-const NAV_STOP={ORIGIN:1,MISSION:2,CONTACT:3};
-const DOT_STOPS=[1,0,3];
+const NAV_STOP={ORIGIN:1,MISSION:2,ABOUT:3,SERVICES:4,CONTACT:5};
+const SERVICE_LABELS={websites:'Websites',workflow:'Workflow'};
+let selectedService=null;
 const STOP_VIS={
-  heroP:      [1,0,0,0],
-  originOp:   [0,1,0,0],
-  missionOp:  [0,0,1,0],
-  contactOp:  [0,0,0,1],
-  contactBg:  [0,0,0,1]
+  heroP:      [1,0,0,0,0,0],
+  originOp:   [0,1,0,0,0,0],
+  missionOp:  [0,0,1,0,0,0],
+  aboutOp:    [0,0,0,1,0,0],
+  servicesOp: [0,0,0,0,1,0],
+  contactOp:  [0,0,0,0,0,1],
+  contactBg:  [0,0,0,0,0,1]
 };
 let animT=0;
 let stopIdx=0,stopFrom=0,stopTarget=0,stopBlend=1;
@@ -562,6 +676,27 @@ window.addEventListener('keydown',e=>{
 window.navTo=n=>{
   const t=typeof n==='number'?n:(NAV_STOP[n]??0);
   goToStop(t);
+};
+function updateOrderSummary(){
+  const box=document.getElementById('order-summary');
+  const label=document.getElementById('order-service');
+  const hidden=document.getElementById('cf-service');
+  if(!box||!label)return;
+  if(selectedService&&SERVICE_LABELS[selectedService]){
+    box.hidden=false;
+    label.textContent=SERVICE_LABELS[selectedService];
+    if(hidden)hidden.value=selectedService;
+  }else{
+    box.hidden=true;
+    if(hidden)hidden.value='';
+  }
+}
+window.selectService=function(key){
+  if(!SERVICE_LABELS[key])return;
+  selectedService=key;
+  try{sessionStorage.setItem('va_service',key);}catch(e){}
+  updateOrderSummary();
+  goToStop(NAV_STOP.CONTACT);
 };
 // ─── CANVAS ────────────────────────────────────────────────────
 const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
@@ -927,6 +1062,10 @@ function drawFrame(t){
   const logoOut=heroP;
   const logoDissolve=Math.min(1,(1-heroP)*1.35);
   const missionOp=vis('missionOp');
+  const aboutOp=vis('aboutOp');
+  const servicesOp=vis('servicesOp');
+  const originOp=vis('originOp');
+  const sectionOp=Math.max(originOp,missionOp,aboutOp,servicesOp);
   const contactP=vis('contactBg');
   const onHero=heroP>0.06&&contactP<0.02;
   const fluidBg=isFluidBackground();
@@ -943,10 +1082,10 @@ function drawFrame(t){
 
   const envAlpha=Math.max(0,1-contactP*0.95);
   if(!onHero){
-    const gridA=envAlpha*(0.18+missionOp*0.2)*(1-contactP*0.85);
-    const floaterA=envAlpha*(0.35+missionOp*0.25);
-    const shaftA=envAlpha*(0.65+missionOp*0.35);
-    const particleA=envAlpha*(0.5+missionOp*0.3);
+    const gridA=envAlpha*(0.18+sectionOp*0.2)*(1-contactP*0.85);
+    const floaterA=envAlpha*(0.35+sectionOp*0.25);
+    const shaftA=envAlpha*(0.65+sectionOp*0.35);
+    const particleA=envAlpha*(0.5+sectionOp*0.3);
     drawGrid(gridA);
     drawFloaters(t,floaterA);
     drawLightShafts(t,shaftA);
@@ -977,6 +1116,8 @@ function updateContent(){
   const onContact=stopIdx===STOPS-1&&!isSnapping;
   const originOp=getOriginReveal();
   const missionOp=vis('missionOp');
+  const aboutOp=vis('aboutOp');
+  const servicesOp=vis('servicesOp');
   const contactOp=vis('contactOp');
   const heroFade=getHeroFade();
   const showCanvas=isFluidBackground()||heroFade>0.02||stopIdx>=1||(isSnapping&&(stopFrom>=1||stopTarget>=1));
@@ -990,7 +1131,12 @@ function updateContent(){
 
   document.querySelectorAll('.cs').forEach((sec,i)=>{
     if(i===0)return;
-    const op=i===1?originOp:i===2?missionOp:contactOp;
+    let op;
+    if(i===1)op=originOp;
+    else if(i===2)op=missionOp;
+    else if(i===3)op=aboutOp;
+    else if(i===4)op=servicesOp;
+    else op=contactOp;
     sec.style.opacity=op;
     sec.classList.toggle('on',op>0.04);
     applyScrollDrivenReveal(sec,op);
@@ -1003,6 +1149,7 @@ function updateContent(){
     stepEl.classList.add('show');
     stepEl.style.opacity='1';
     stepEl.textContent='CONTACT\n↑ scroll back';
+    updateOrderSummary();
   }else if(settledStop===1){
     stepEl.classList.add('show');
     stepEl.style.opacity='1';
@@ -1010,7 +1157,15 @@ function updateContent(){
   }else if(settledStop===2){
     stepEl.classList.add('show');
     stepEl.style.opacity='1';
-    stepEl.textContent='MISSION\n↓ CONTACT';
+    stepEl.textContent='MISSION\n↓ ABOUT';
+  }else if(settledStop===3){
+    stepEl.classList.add('show');
+    stepEl.style.opacity='1';
+    stepEl.textContent='ABOUT\n↓ SERVICES';
+  }else if(settledStop===4){
+    stepEl.classList.add('show');
+    stepEl.style.opacity='1';
+    stepEl.textContent='SERVICES\n↓ CONTACT';
   }else{
     stepEl.classList.remove('show');
     stepEl.style.opacity='0';
@@ -1066,6 +1221,8 @@ window.syncHeroParticlesFromApp=function(){
   const TO='build@vervearray.com';
   form.addEventListener('submit',async e=>{
     e.preventDefault();
+    const service=form.service.value.trim();
+    const serviceLabel=SERVICE_LABELS[service]||'';
     const name=form.name.value.trim();
     const email=form.email.value.trim();
     const subject=form.subject.value.trim();
@@ -1082,12 +1239,22 @@ window.syncHeroParticlesFromApp=function(){
     statusEl.className='form-status';
     btn.disabled=true;
     btnSpan.textContent='Sending…';
+    const emailSubject=subject||(serviceLabel?('Verve Array — '+serviceLabel+' inquiry'):'Verve Array website inquiry');
+    const bodyLines=[
+      serviceLabel?('Service ordered: '+serviceLabel):null,
+      'Name: '+name,
+      'Email: '+email,
+      'Subject: '+(subject||'(none)'),
+      '',
+      message
+    ].filter(Boolean);
     const payload={
       name,
       email,
-      subject:subject||'Verve Array website inquiry',
-      message:`Name: ${name}\nEmail: ${email}\nSubject: ${subject||'(none)'}\n\n${message}`,
-      _subject:'New contact — Verve Array',
+      service:serviceLabel||'(not specified)',
+      subject:emailSubject,
+      message:bodyLines.join('\n'),
+      _subject:serviceLabel?('New order — '+serviceLabel+' — Verve Array'):'New contact — Verve Array',
       _replyto:email,
       _template:'table'
     };
@@ -1101,11 +1268,12 @@ window.syncHeroParticlesFromApp=function(){
       statusEl.textContent='Message sent. We will get back to you soon.';
       statusEl.className='form-status ok';
       form.reset();
+      if(selectedService)form.service.value=selectedService;
       btnSpan.textContent='Sent ✓';
       setTimeout(()=>{btnSpan.textContent=btnDefault;},2800);
     }catch{
-      const mailSub=encodeURIComponent(subject||'Verve Array inquiry');
-      const mailBody=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      const mailSub=encodeURIComponent(emailSubject);
+      const mailBody=encodeURIComponent(bodyLines.join('\n'));
       window.location.href=`mailto:${TO}?subject=${mailSub}&body=${mailBody}`;
       statusEl.textContent='Opening your email app as a backup…';
       statusEl.className='form-status';
@@ -1114,6 +1282,32 @@ window.syncHeroParticlesFromApp=function(){
       btn.disabled=false;
     }
   });
+})();
+
+(function initDeepLink(){
+  const params=new URLSearchParams(window.location.search);
+  const hash=(window.location.hash||'').replace('#','').toLowerCase();
+  const map={origin:1,mission:2,about:3,services:4,contact:5};
+  const service=params.get('service');
+  if(service&&SERVICE_LABELS[service]){
+    selectedService=service;
+    try{sessionStorage.setItem('va_service',service);}catch(e){}
+  }else{
+    try{
+      const stored=sessionStorage.getItem('va_service');
+      if(stored&&SERVICE_LABELS[stored])selectedService=stored;
+    }catch(e){}
+  }
+  let stop=map[hash];
+  if(stop==null&&service&&SERVICE_LABELS[service])stop=NAV_STOP.CONTACT;
+  if(stop!=null){
+    stopIdx=stop;
+    stopFrom=stop;
+    stopTarget=stop;
+    stopBlend=1;
+    isSnapping=false;
+  }
+  updateOrderSummary();
 })();
 </script>
 </body>
